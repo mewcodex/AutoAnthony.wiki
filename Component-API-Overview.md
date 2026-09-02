@@ -2,7 +2,7 @@
 
 [English](Component-API-Overview) | [简体中文](组件-API-概览)
 
-Component API v1 separates four responsibilities that were previously coupled inside card generation:
+Component API v2 separates the responsibilities that were previously coupled inside card generation:
 
 | Layer | Main types | Owner |
 | --- | --- | --- |

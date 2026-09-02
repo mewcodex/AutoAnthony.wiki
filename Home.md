@@ -3,7 +3,7 @@
 [English](Home) | [简体中文](首页)
 
 Auto-Anthonyology generates a new structured card pool for every Slay the Spire 2 run. This Wiki documents both
-player-facing setup and Component API v1 for custom-character authors.
+player-facing setup and Component API v2 for custom-character authors.
 
 ## Players
 

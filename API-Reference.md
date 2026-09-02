@@ -12,12 +12,17 @@ profile IDs. The two-argument constructor is for built-in profiles.
 ### `ComponentGenerationProfile`
 
 Contains `ShellCatalog`, `ComponentCatalog`, `NameCatalog`, an occurrence-policy factory, and an
-`IComponentValuePolicy`. `CreateOccurrencePolicy()` must return fresh pool-scoped state.
+`IComponentValuePolicy`. `CreateOccurrencePolicy()` must return fresh pool-scoped state. Its optional
+`ComponentKeywordPolicy` independently controls native base-keyword and upgrade availability.
 
 ### `ComponentPackageApi`
 
 `Register(ComponentPackageRegistration)` installs profile, localization, keyword-upgrade, multiplicity, and custom
 valuation metadata. Register before the first `ComponentApi.Resolve`. Duplicate package IDs are rejected.
+`IncludeInUltimateChaos` defaults to true and contributes the complete normal source catalog to the weighted union.
+
+`ComponentApi.ComposeCatalog` combines complete source catalogs without losing occurrence weighting. An external
+normal profile can be resolved with `UnlockComponentRoles=true` without registering a duplicate Ultimate profile.
 
 ### `ImmutableComponentCatalog`
 
@@ -74,11 +79,20 @@ Registers optional `IComponentHoverTipProvider` routes. Registration freezes on 
 ### `ExternalComponentCharacterApi`
 
 - `Register` declares profile identity, archetype, and energy-icon prefix.
+- An optional `IExternalAncientRelicAdapter` supplies Archaic Tooth and Dusty Tome behavior without a hard-coded
+  character ID.
 - `InstallDefinitions` replaces one profile's complete run-scoped definition list.
 - `GetDefinitions` returns the installed immutable list.
 - `ClearDefinitions` removes run-scoped definitions.
 
 Character registration freezes when definitions are first installed or read.
+
+## Deliberate boundaries
+
+Native execution still contains compatibility branches for built-in templates; custom namespaced opcodes use the
+generic runtime registry. The game's keyword enums are closed, so a genuinely new semantic keyword is represented
+by a `standalone_keyword` component plus its runtime and hover-tip routes. The owning mod still supplies save-field,
+host-authoritative definition synchronization, custom token/orb/status resolution, and any novel card hook.
 
 ### `ExternalChaosCardModel`
 

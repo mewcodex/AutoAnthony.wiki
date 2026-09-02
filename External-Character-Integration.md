@@ -20,6 +20,15 @@ ExternalComponentCharacterApi.Register(
 The balance archetype selects existing legality and value conventions; it is not the profile identity. Different
 custom characters may reuse the same archetype because their profile IDs remain distinct.
 
+Register the normal component package with `IncludeInUltimateChaos: true` (the default). AutoAnthony adds its full
+reviewed source catalog to the shared weighted Ultimate pool and automatically derives the external profile's
+`UnlockComponentRoles=true` view. Use `ComponentKeywordPolicy` to opt into exactly the native keywords and keyword
+upgrades the character supports; profile IDs prevent two characters sharing an archetype from leaking rules.
+
+If the character participates in Archaic Tooth or Dusty Tome, pass an `IExternalAncientRelicAdapter` in the
+registration. It identifies the character's players, decides whether each relic is overridden, and returns the two
+canonical Ancient cards.
+
 ## Declare fixed card slots
 
 The game ModelDb discovers concrete model types, so declare one concrete class per maximum generated slot:
