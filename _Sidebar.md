@@ -1,0 +1,21 @@
+**English**
+
+- [Home](Home)
+- [Component API Overview](Component-API-Overview)
+- [Authoring a Package](Authoring-a-Component-Package)
+- [Runtime and Presentation](Runtime-and-Presentation)
+- [External Character Integration](External-Character-Integration)
+- [Save and Multiplayer](Save-and-Multiplayer)
+- [API Reference](API-Reference)
+- [Build and Diagnostics](Build-and-Diagnostics)
+
+**简体中文**
+
+- [首页](首页)
+- [组件 API 概览](组件-API-概览)
+- [编写组件包](编写组件包)
+- [运行时与提示](运行时与提示)
+- [外部角色接入](外部角色接入)
+- [存档与联机](存档与联机)
+- [API 参考](API-参考)
+- [构建与诊断](构建与诊断)
