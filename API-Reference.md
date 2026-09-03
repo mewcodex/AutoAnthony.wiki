@@ -13,12 +13,13 @@ profile IDs. The two-argument constructor is for built-in profiles.
 
 Contains `ShellCatalog`, `ComponentCatalog`, `NameCatalog`, an occurrence-policy factory, and an
 `IComponentValuePolicy`. `CreateOccurrencePolicy()` must return fresh pool-scoped state. Its optional
-`ComponentKeywordPolicy` independently controls native base-keyword and upgrade availability.
+`ComponentKeywordPolicy` independently controls native/custom base-keyword and upgrade availability.
 
 ### `ComponentPackageApi`
 
-`Register(ComponentPackageRegistration)` installs profile, localization, keyword-upgrade, multiplicity, and custom
-valuation metadata. Register before the first `ComponentApi.Resolve`. Duplicate package IDs are rejected.
+`Register(ComponentPackageRegistration)` atomically preflights and installs profile, stable named localization,
+keyword definitions/upgrades, multiplicity, and custom valuation metadata. Register before the first
+`ComponentApi.Resolve`. Duplicate package IDs are rejected without leaving partial registry state.
 `IncludeInUltimateChaos` defaults to true and contributes the complete normal source catalog to the weighted union.
 
 `ComponentApi.ComposeCatalog` combines complete source catalogs without losing occurrence weighting. An external
@@ -28,6 +29,25 @@ normal profile can be resolved with `UnlockComponentRoles=true` without register
 
 Builds all structural indexes from reviewed `IroncladCardRecipe` values. The historical type name is retained for
 binary/source compatibility; it is valid for any balance archetype.
+
+### `ComponentSemanticFlags`
+
+Stable flags for cross-cutting assembly facts: `Beneficial`, `Negative`, `Restricted`, `EnemyDamage`,
+`PowerFoundation`, `ScalableReward`, and `SelfCardMovement`. Targets, zones, values, triggers, conditions, execution,
+and valuation stay in their dedicated RuntimeSpec/route fields.
+
+### `ComponentLocalizationRegistration`
+
+Registers Chinese/English templates by component `SemanticId`. Named placeholders bind to RuntimeSpec value slots
+(`[[damage]]`, `[[hits]]`, `[[energy:energy]]`, `[[stars:stars]]`) or registered text slots (`[[token]]`). Generated
+operations persist the small localization ID, not the compiled template. The older `ComponentLocalizedText` exact
+sentence registry remains an API v2 compatibility surface only.
+
+### `ComponentKeywordApi`
+
+Registers stable ASCII custom keyword IDs and optional deterministic `IComponentKeywordRule` legality. Recipe and
+upgrade records carry those IDs without extending the game's closed enums. A custom keyword is presentation and
+classification metadata, not a hidden gameplay effect; its effect still needs structured runtime and valuation routes.
 
 ### `IComponentOccurrencePolicy`
 
@@ -74,7 +94,14 @@ Register with `ComponentMultiplicityRegistration`. Pool uniqueness is consumed o
 
 ### `ComponentPresentationApi`
 
-Registers optional `IComponentHoverTipProvider` routes. Registration freezes on first generated hover-tip render.
+`RegisterPackage` atomically registers optional `IComponentHoverTipProvider` routes. Registration freezes on first
+generated hover-tip render.
+
+### `ComponentKeywordRuntimeApi`
+
+`RegisterPackage` maps generator keyword IDs to `IComponentKeywordRuntimeAdapter` instances. An adapter can expose
+native `CardKeyword` values, semantic tags, hover tips, and an upgrade callback. Registration freezes on the first
+generated-card keyword query.
 
 ### `ExternalComponentCharacterApi`
 
@@ -90,9 +117,10 @@ Character registration freezes when definitions are first installed or read.
 ## Deliberate boundaries
 
 Native execution still contains compatibility branches for built-in templates; custom namespaced opcodes use the
-generic runtime registry. The game's keyword enums are closed, so a genuinely new semantic keyword is represented
-by a `standalone_keyword` component plus its runtime and hover-tip routes. The owning mod still supplies save-field,
-host-authoritative definition synchronization, custom token/orb/status resolution, and any novel card hook.
+generic runtime registry. The game's keyword enums remain closed, so API v3 stores custom identity as ASCII IDs and
+projects it through runtime adapters instead of manufacturing enum members. The owning mod still supplies its save
+field, host-authoritative definition synchronization, concrete card classes/art, custom token/orb/status resolution,
+and any novel card lifecycle hook.
 
 ### `ExternalChaosCardModel`
 
@@ -101,6 +129,7 @@ upgrades, trigger dispatch, and operation execution are inherited.
 
 ## Validation and failure behavior
 
-Registration throws immediately for non-ASCII IDs, duplicate routes, missing RuntimeSpecs, duplicate semantic IDs,
-invalid trigger owners, empty catalogs, or a catalog whose character differs from its profile archetype. Treat these
-as initialization errors and fail loudly rather than continuing with a partially registered package.
+Registration throws immediately for non-ASCII IDs, duplicate routes, missing RuntimeSpecs or named localization,
+unknown keyword IDs, duplicate semantic IDs, invalid trigger owners, empty catalogs, or a catalog whose character
+differs from its profile archetype. Package registries preflight before mutation; treat failures as initialization
+errors and retry only after fixing the complete registration.

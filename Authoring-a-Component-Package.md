@@ -18,7 +18,9 @@ var enterCalmSpec = new OperationRuntimeSpec(
     SourceZone: "none",
     DestinationZone: "none",
     CardFilter: "any",
-    Flags: ["api_scalable_reward", "api_power_foundation"],
+    Flags: [ComponentSemanticFlags.Beneficial,
+        ComponentSemanticFlags.ScalableReward,
+        ComponentSemanticFlags.PowerFoundation],
     Values: [new RuntimeValueSlot("amount", 1)]);
 
 var enterCalm = new ComponentAtom(
@@ -37,7 +39,9 @@ var enterCalm = new ComponentAtom(
 `Template`, profile, package, and semantic IDs must be stable non-empty ASCII strings. Never encode runtime decisions
 in `ChineseText` or `EnglishText`.
 
-Useful API flags:
+Useful semantic flags include `Beneficial`, `Negative`, `Restricted`, `EnemyDamage`, `PowerFoundation`,
+`ScalableReward`, and `SelfCardMovement`. Use the constants on `ComponentSemanticFlags`; do not infer these facts
+from a Template name or localized sentence.
 
 - `api_scalable_reward`: numeric generation may scale this positive effect.
 - `api_power_foundation`: the effect may establish a valid Power card.
@@ -89,10 +93,10 @@ ComponentPackageApi.Register(new ComponentPackageRegistration(
     PackageId: "my_watcher:autoanthony:components",
     Request: request,
     Profile: profile,
-    LocalizedTexts:
+    Localizations:
     [
-        new ComponentLocalizedText(
-            "watcher:enter_calm",
+        new ComponentLocalizationRegistration(
+            "watcher/enter_calm/0",
             "进入平静。",
             "Enter Calm.")
     ],
@@ -108,6 +112,10 @@ ComponentPackageApi.Register(new ComponentPackageRegistration(
 `shellCatalog` controls source shell distributions, `componentCatalog` controls selectable mechanics, and
 `nameCatalog` controls source names. They may be different catalogs. The occurrence factory must return a fresh,
 pool-scoped policy instance.
+
+For numeric or named entities, use named placeholders such as `[[amount]]`, `[[damage]]`, `[[energy:energy]]`, or
+`[[token]]` in `ComponentLocalizationRegistration`. Every placeholder must bind to a RuntimeSpec value/text slot.
+`LocalizedTexts` remains only for API v2 source compatibility.
 
 ## 4. Price the effect
 

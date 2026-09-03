@@ -3,7 +3,7 @@
 [English](Home) | [简体中文](首页)
 
 Auto-Anthonyology generates a new structured card pool for every Slay the Spire 2 run. This Wiki documents both
-player-facing setup and Component API v2 for custom-character authors.
+player-facing setup and Component API v3 for custom-character authors.
 
 ## Players
 
@@ -17,7 +17,7 @@ Start with [Component API Overview](Component-API-Overview), then follow
 [Authoring a Component Package](Authoring-a-Component-Package). The shortest complete integration path is:
 
 1. Define reviewed native recipes and structured component atoms.
-2. Register one generation profile and its localization/value metadata.
+2. Register one generation profile and its stable localization/value/keyword metadata.
 3. Register runtime routes for custom opcodes.
 4. Register the external character and concrete generated-card slots.
 5. Generate or restore definitions at run start and synchronize the same definitions to every peer.
@@ -25,4 +25,4 @@ Start with [Component API Overview](Component-API-Overview), then follow
 The API is framework-neutral. It works with direct `CharacterModel`/`CardPoolModel` implementations and does not
 require BaseLib or RitsuLib.
 
-Current API version: `1`. Current documented mod line: `0.3.7`, targeting STS2 `0.111.x`.
+Current package API version: `3`. Current documented mod line: `0.3.10`, targeting STS2 `0.111.x`.

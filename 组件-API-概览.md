@@ -2,7 +2,7 @@
 
 [English](Component-API-Overview) | [简体中文](组件-API-概览)
 
-组件 API v2 把随机卡生成拆成几个互相独立的职责：
+组件 API v3 把随机卡生成拆成几个互相独立的职责：
 
 | 层次 | 主要类型 | 作用 |
 | --- | --- | --- |
@@ -10,11 +10,13 @@
 | 平衡 | `IComponentOccurrencePolicy`、`IComponentValuePolicy`、`IComponentValuation` | 控制出率、数值和最终价值 |
 | 执行 | `ComponentRuntimeApi`、`IComponentRuntimeHandler` | 执行自定义结构化 opcode |
 | 展示 | `ComponentPresentationApi`、`IComponentHoverTipProvider` | 为专属名词和引用牌添加提示 |
+| 关键词 | `ComponentKeywordRuntimeApi`、`IComponentKeywordRuntimeAdapter` | 将稳定自定义关键词 ID 投影为游戏内关键词和提示 |
 | 角色宿主 | `ExternalComponentCharacterApi`、`ExternalChaosCardModel` | 将固定 ModelDb 卡槽连接到本局定义 |
 
 ## 基本原则
 
 - 实际逻辑只读取小写 ASCII ID 和 `OperationRuntimeSpec`，本地化描述只负责展示。
+- 具名本地化模板直接绑定 RuntimeSpec 的数值/文本槽，不在渲染结果里匹配数字或词语。
 - 组件出率、组件价值和数值随机互相独立。
 - 所有注册都应在模组初始化时完成；开始生成或执行后注册表会冻结。
 - `ProfileId` 才是外部角色身份；`GeneratedCharacter` 只是最接近的内置平衡/合法性原型。
@@ -30,9 +32,10 @@
 初始化时可检查版本：
 
 ```csharp
-if (ComponentApi.ApiVersion != 1 || ComponentRuntimeApi.ApiVersion != 1)
+if (ComponentApi.ApiVersion != 3 || ComponentPackageApi.ApiVersion != 3
+    || ComponentRuntimeApi.ApiVersion != 1)
     throw new NotSupportedException("Unsupported AutoAnthony Component API version.");
 ```
 
-推荐注册顺序：组件包 → 运行时路由 → 可选提示 → 外部角色。新一局或读档时调用
+推荐注册顺序：组件包 → 运行时路由 → 可选提示 → 自定义关键词投影 → 外部角色。新一局或读档时调用
 `InstallDefinitions`，本局结束后调用 `ClearDefinitions`。

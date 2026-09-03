@@ -24,6 +24,8 @@ Register the normal component package with `IncludeInUltimateChaos: true` (the d
 reviewed source catalog to the shared weighted Ultimate pool and automatically derives the external profile's
 `UnlockComponentRoles=true` view. Use `ComponentKeywordPolicy` to opt into exactly the native keywords and keyword
 upgrades the character supports; profile IDs prevent two characters sharing an archetype from leaking rules.
+Custom keyword IDs have separate base/add/remove allow-lists, so an external profile can expose only the custom
+keywords and upgrade transitions that its card models actually support.
 
 If the character participates in Archaic Tooth or Dusty Tome, pass an `IExternalAncientRelicAdapter` in the
 registration. It identifies the character's players, decides whether each relic is overridden, and returns the two
@@ -63,6 +65,11 @@ Every definition must:
 - contain one validated `RuntimeSpec` per operation;
 - use stable portrait/effect identifiers that the owning mod can restore.
 
+Every shell type also needs at least one standalone, structured, localized, executable positive component in its
+own catalog. This is used by bounded generation fallback; AutoAnthony never borrows an Ironclad operation for an
+external profile. A profile that enforces Special X cards additionally needs a fixed numeric Attack or Skill that
+can be converted safely.
+
 Call `ExternalComponentCharacterApi.ClearDefinitions(profileId)` when the run is discarded or fully cleaned up.
 
 ## Who owns what?
@@ -70,6 +77,10 @@ Call `ExternalComponentCharacterApi.ClearDefinitions(profileId)` when the run is
 AutoAnthony provides generation, upgrades, rendering, operation interpretation, and generated Power persistence. The
 character mod owns when generation happens, how many cards each rarity gets, source art/effects, snapshot storage,
 network authority, and card-pool exposure.
+
+The owning mod must register generator, runtime, optional presentation, and custom-keyword packages before the first
+profile/card query. It must also serialize the complete definition list and distribute the host's authoritative list
+to clients; the API verifies the contract but cannot create the owning mod's save or network field.
 
 The subscribed Watcher 0.9.25 uses direct `CharacterModel`, `CardPoolModel`, and `CardModel` subclasses plus manual
 multiplayer ModelId registration. This is why the API accepts normal model types and stable IDs rather than BaseLib or

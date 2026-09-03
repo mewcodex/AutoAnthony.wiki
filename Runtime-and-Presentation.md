@@ -49,10 +49,10 @@ the owning mechanic has a safe noninteractive path. Do not resolve semantics fro
 ## Hover tips
 
 ```csharp
-ComponentPresentationApi.Register(
-    "watcher_stance",
-    "enter_calm",
-    new CalmHoverTips());
+ComponentPresentationApi.RegisterPackage(
+    "my_watcher:autoanthony:presentation",
+    [new ComponentPresentationRoute(
+        "watcher_stance", "enter_calm", new CalmHoverTips())]);
 
 sealed class CalmHoverTips : IComponentHoverTipProvider
 {
@@ -68,3 +68,13 @@ variant. Providers receive the generated card, operation index, operation, runti
 
 Avoid adding a tip that merely repeats the generated card's own same-name Power. Respect AutoAnthony's Surprise Mode:
 the host suppresses registered tips when the card should remain hidden.
+
+## Custom keywords
+
+Register a stable ASCII ID in `ComponentPackageRegistration.Keywords`, put that ID on source recipes, and register
+its game projection with `ComponentKeywordRuntimeApi.RegisterPackage`. An `IComponentKeywordRuntimeAdapter` may
+provide native `CardKeyword` values, semantic card tags, hover tips, and an upgrade callback. The keyword's actual
+gameplay and balance still belong to a structured operation with runtime and valuation routes.
+
+Runtime, presentation, and keyword package registration preflights the whole route set before committing it. Prefer
+the package APIs so one duplicate route cannot leave a partially registered integration.

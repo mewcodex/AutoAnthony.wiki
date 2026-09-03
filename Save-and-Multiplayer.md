@@ -20,12 +20,19 @@ reload or reconnect.
 
 ## Version migration
 
+Schema 10 is the current structured snapshot format. Live runs from schema 5-9 migrate card-by-card. Schema 1-4
+records remain readable by run history, but an active run from those pre-all-pool layouts regenerates its generated
+pools rather than installing ambiguous definitions.
+
 When changing an opcode, variant, slot name, or flag:
 
 1. Keep the old runtime route available for every currently supported save version.
 2. Migrate the structured record before installation when possible.
 3. Regenerate only definitions that cannot be parsed; do not regenerate an otherwise valid whole pool.
 4. Treat localized text as display data, never as the migration key.
+
+New snapshots store localization IDs and structured upgrade effects. Legacy bilingual upgrade labels and duplicated
+keyword arrays are read only as migration inputs; do not emit them from new integrations.
 
 If a removed card model cannot be restored, use the game's missing-card placeholder rather than mapping the old slot
 to a different card.
