@@ -1,0 +1,85 @@
+# API 更新记录
+
+[English](API-Changelog) | [简体中文](API-更新记录)
+
+本页只记录面向模组作者的公开接口变化，不代替玩家可见的模组更新日志。以下文档和版本表已按东尼算法
+`0.3.32`、游戏 `0.111.x` 核对。
+
+## 当前版本矩阵
+
+每组公开接口独立维护版本。模组版本、API 版本和存档 schema 是三套不同的兼容编号。
+
+| 程序集 | API | 版本 | 职责 |
+| --- | --- | ---: | --- |
+| `ChaosCardGenerator` | `ComponentApi` | 3 | Profile、目录合并、出率和数值策略 |
+| `ChaosCardGenerator` | `ComponentPackageApi` | 3 | 原子注册完整组件包 |
+| `ChaosCardGenerator` | `ComponentLocalizationApi` | 2 | 绑定 RuntimeSpec 槽位的具名本地化模板 |
+| `ChaosCardGenerator` | `ComponentValuationApi` | 1 | 自定义 opcode/variant 估值路由 |
+| `ChaosCardGenerator` | `ComponentKeywordApi` | 1 | 稳定自定义关键词定义和生成规则 |
+| `AutoAnthony` | `ExternalComponentCharacterApi` | 3 | 外部角色身份、定义、运行期宿主和先古遗物桥接 |
+| `AutoAnthony` | `ComponentPresentationApi` | 2 | 原子注册 HoverTip 路由 |
+| `AutoAnthony` | `ComponentRuntimeApi` | 1 | 结构化 opcode 执行路由 |
+| `AutoAnthony` | `ComponentKeywordRuntimeApi` | 1 | 将自定义关键词投影到卡牌和提示 |
+| `AutoAnthony` | `ComponentRunSettingsApi` | 1 | 本地及房主权威的生成设置 |
+| `AutoAnthony` | `ComponentGenerationProgressApi` | 1 | 共用卡池生成进度界面 |
+| `AutoAnthony` | `ComponentTriggerApi` | 1 | 安全分发玩家/卡牌触发器和读取实际 operation 数值 |
+| `AutoAnthony` | `ComponentSurpriseApi` | 1 | 查询随机卡、已知状态和是否应隐藏 |
+
+`0.3.32` 还公开了 `CardNameGenerator.RegisterExternalParts`，用于原子注册经人工拆分的中英文卡名构词数据；
+该入口没有单独的版本常量。
+
+## 东尼算法 0.3.32——外部角色运行时接入
+
+本版在不修改原四参数 `ExternalComponentCharacterRegistration` record 的前提下扩展组件 API v3。
+
+- `ExternalComponentCharacterApi` 升至 v3；`RegisterRuntime` 将 ProfileId 绑定到固定卡槽类型、当前局判定和卡池。
+- 卡牌打出后、读档或重连后，持续能力可以重建外部角色的具体卡牌模型并正确触发。
+- `GetActiveCardPools` 让色彩哲学家等原版跨卡池效果直接取得活动外部随机卡池，不再反射东尼算法私有方法。
+- `ComponentRunSettingsApi` 提供完整本地设置，并可读取联机房主权威设置载体。
+- `ComponentGenerationProgressApi` 开放与内置卡池相同的生成进度界面。
+- `ComponentTriggerApi` 开放带递归保护、X/依赖值处理和清理逻辑的玩家/卡牌触发器分发。
+- `ComponentSurpriseApi` 开放随机卡、已见过和惊喜模式隐藏状态查询。
+- `CardNameGenerator.RegisterExternalParts` 取代对内部卡名表的反射修改。
+
+只使用旧角色注册方式的 API v2 适配器仍保持二进制兼容。若要调用以上新接口，依赖项必须要求东尼算法
+`0.3.32` 或更新版本；只检查 `ComponentApi.ApiVersion == 3` 不够，因为组件 API v3 早于这些增量接口发布。
+
+### 从旧版外部适配器迁移
+
+1. 保留已有的 `ExternalComponentCharacterRegistration` 调用。
+2. 在角色注册之后、首次安装或读取定义之前，增加一个 `ExternalComponentCharacterRuntimeRegistration`。
+3. 将对设置、生成进度、触发执行、惊喜模式和卡名表的反射改为以上公开接口。
+4. 只由房主生成一次定义，同步完整有序列表，并让所有客户端安装同一份数据。
+5. 继续由角色模组保存和同步自己的快照字段；东尼算法不会代替外部角色建立存档或网络字段。
+
+## 东尼算法 0.3.10——组件 API v3
+
+- 加入稳定自定义关键词 ID、Profile 独立的生成/升级权限和关键词运行时适配器。
+- 加入 `ComponentSemanticFlags`，不再从 Template 名称或本地化文本猜测跨组件合法性。
+- 加入直接绑定 `OperationRuntimeSpec` 数值/文本槽位的具名本地化模板。
+- 组件包、提示和关键词包改为原子注册，并扩充注册前校验。
+- 新快照改用结构化升级效果和本地化 ID；旧双语标签只作为迁移输入。
+- 五个内置角色和无色池统一使用同一套人工审核结构化目录流程。
+
+## 东尼算法 0.3.8——组件 API v2
+
+- 加入保留原 recipe 出现次数的目录合并，并自动按源卡池权重贡献给究极混沌。
+- 加入 Profile 独立的原版关键词及关键词升级权限。
+- 加入古老牙齿、尘封魔典使用的可选外部先古遗物适配器。
+- 外部 Profile 身份与借用的内置平衡原型正式分离。
+
+## 东尼算法 0.3.7——组件 API v1
+
+首个公开版本建立了结构化组件目录、相互独立的出率/价值策略、自定义运行时和提示路由、组件重复性、
+外部固定卡槽，以及当前局定义安装接口。
+
+## 兼容检查清单
+
+- 分别检查适配器实际调用的每个 API，不能只依赖一个总版本号。
+- 在模组初始化阶段完成包和外部宿主注册；首次解析 Profile、安装定义或执行 operation 后，对应注册表会冻结。
+- package、profile、opcode、variant 和槽位 ID 必须使用稳定 ASCII；不得从本地化文本推断逻辑。
+- 存档 schema 与 API 版本分开处理。当前快照是 schema 10；进行中的 schema 5-9 存档逐卡迁移，schema 1-4
+  只保证历史记录可读。
+- 保留受支持存档所需的旧结构化执行路由；联机时同步房主定义，不允许客户端各自重新生成。
+
+当前签名见 [API 参考](API-参考)，完整角色接入流程见 [外部角色接入](外部角色接入)。

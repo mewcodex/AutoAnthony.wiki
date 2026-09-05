@@ -19,10 +19,11 @@ Start with [Component API Overview](Component-API-Overview), then follow
 1. Define reviewed native recipes and structured component atoms.
 2. Register one generation profile and its stable localization/value/keyword metadata.
 3. Register runtime routes for custom opcodes.
-4. Register the external character and concrete generated-card slots.
+4. Register the external character, concrete generated-card slots, and optional runtime host.
 5. Generate or restore definitions at run start and synchronize the same definitions to every peer.
 
 The API is framework-neutral. It works with direct `CharacterModel`/`CardPoolModel` implementations and does not
 require BaseLib or RitsuLib.
 
-Current package API version: `3`. Current documented mod line: `0.3.10`, targeting STS2 `0.111.x`.
+See [API Changelog](API-Changelog) before updating an adapter. Current package API version: `3`. This Wiki is
+verified against AutoAnthony `0.3.32`, targeting STS2 `0.111.x`.

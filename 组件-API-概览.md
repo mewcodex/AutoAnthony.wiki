@@ -12,6 +12,8 @@
 | 展示 | `ComponentPresentationApi`、`IComponentHoverTipProvider` | 为专属名词和引用牌添加提示 |
 | 关键词 | `ComponentKeywordRuntimeApi`、`IComponentKeywordRuntimeAdapter` | 将稳定自定义关键词 ID 投影为游戏内关键词和提示 |
 | 角色宿主 | `ExternalComponentCharacterApi`、`ExternalChaosCardModel` | 将固定 ModelDb 卡槽连接到本局定义 |
+| 宿主服务 | `ComponentRunSettingsApi`、`ComponentGenerationProgressApi`、`ComponentTriggerApi`、`ComponentSurpriseApi` | 无需反射即可复用设置、进度、触发和隐藏逻辑 |
+| 卡名 | `CardNameGenerator.RegisterExternalParts` | 注册经人工审核的同角色中英文构词数据 |
 
 ## 基本原则
 
@@ -37,5 +39,8 @@ if (ComponentApi.ApiVersion != 3 || ComponentPackageApi.ApiVersion != 3
     throw new NotSupportedException("Unsupported AutoAnthony Component API version.");
 ```
 
-推荐注册顺序：组件包 → 运行时路由 → 可选提示 → 自定义关键词投影 → 外部角色 → 可选运行期宿主。新一局或读档时调用
+以上只是核心接入路径的最低检查；适配器还应逐一检查自己实际调用的接口。完整矩阵见 [API 更新记录](API-更新记录)。
+`0.3.32` 新增的服务也要求依赖该模组版本，不能只凭早已是 v3 的 `ComponentApi` 判断。
+
+推荐注册顺序：组件包 → 可选卡名词片 → 运行时路由 → 可选提示 → 自定义关键词投影 → 外部角色 → 可选运行期宿主。新一局或读档时调用
 `InstallDefinitions`，本局结束后调用 `ClearDefinitions`。
