@@ -33,9 +33,9 @@
 
 ```csharp
 if (ComponentApi.ApiVersion != 3 || ComponentPackageApi.ApiVersion != 3
-    || ComponentRuntimeApi.ApiVersion != 1)
+    || ComponentRuntimeApi.ApiVersion != 1 || ExternalComponentCharacterApi.ApiVersion != 3)
     throw new NotSupportedException("Unsupported AutoAnthony Component API version.");
 ```
 
-推荐注册顺序：组件包 → 运行时路由 → 可选提示 → 自定义关键词投影 → 外部角色。新一局或读档时调用
+推荐注册顺序：组件包 → 运行时路由 → 可选提示 → 自定义关键词投影 → 外部角色 → 可选运行期宿主。新一局或读档时调用
 `InstallDefinitions`，本局结束后调用 `ClearDefinitions`。

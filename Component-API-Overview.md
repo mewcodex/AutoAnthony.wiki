@@ -35,7 +35,7 @@ Check the versions before registering:
 
 ```csharp
 if (ComponentApi.ApiVersion != 3 || ComponentPackageApi.ApiVersion != 3
-    || ComponentRuntimeApi.ApiVersion != 1)
+    || ComponentRuntimeApi.ApiVersion != 1 || ExternalComponentCharacterApi.ApiVersion != 3)
     throw new NotSupportedException("Unsupported AutoAnthony Component API version.");
 ```
 
@@ -48,6 +48,7 @@ Register in this order during your mod initializer:
 3. `ComponentPresentationApi.RegisterPackage(...)` for optional hover tips
 4. `ComponentKeywordRuntimeApi.RegisterPackage(...)` for custom keyword projection
 5. `ExternalComponentCharacterApi.Register(...)`
+6. Optional: `ExternalComponentCharacterApi.RegisterRuntime(...)`
 
 At new-run or restore time, create complete `ChaosCardDefinition` records and call
 `ExternalComponentCharacterApi.InstallDefinitions(profileId, definitions)`. On run cleanup, call

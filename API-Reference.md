@@ -106,6 +106,9 @@ generated-card keyword query.
 ### `ExternalComponentCharacterApi`
 
 - `Register` declares profile identity, archetype, and energy-icon prefix.
+- `RegisterRuntime` optionally declares the fixed slot type table, run-active predicate, and generated card pool.
+  With it, persistent Powers reconstruct external cards without patching the private executor, and vanilla
+  cross-pool events discover the active external pool.
 - An optional `IExternalAncientRelicAdapter` supplies Archaic Tooth and Dusty Tome behavior without a hard-coded
   character ID.
 - `InstallDefinitions` replaces one profile's complete run-scoped definition list.
@@ -113,6 +116,17 @@ generated-card keyword query.
 - `ClearDefinitions` removes run-scoped definitions.
 
 Character registration freezes when definitions are first installed or read.
+
+### External integration services
+
+- `ComponentRunSettingsApi` returns immutable local settings or resolves the host-authored multiplayer carrier,
+  including preserve-original and random-art options.
+- `ComponentGenerationProgressApi` exposes the standard pool-generation/loading overlay.
+- `ComponentTriggerApi` dispatches custom player/card triggers through normal recursion guards, X snapshots,
+  dependency resolution, and selection cleanup. It also exposes effective operation amounts.
+- `ComponentSurpriseApi` exposes generated-card, known-card, and concealment queries without UI reflection.
+- `CardNameGenerator.RegisterExternalParts` atomically registers reviewed bilingual name morphology without
+  reflecting into the built-in name dictionary.
 
 ## Deliberate boundaries
 

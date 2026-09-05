@@ -50,6 +50,21 @@ sealed class WatcherChaosCard000 : WatcherChaosCard
 
 Continue for every stable slot your pool can expose. Do not create model types dynamically after ModelDb startup.
 
+Register the optional runtime host after the character identity and before definitions are first read:
+
+```csharp
+ExternalComponentCharacterApi.RegisterRuntime(
+    new ExternalComponentCharacterRuntimeRegistration(
+        ProfileId: profileId,
+        CardCount: 82,
+        CardTypeForSlot: WatcherChaosCardRegistry.TypeForSlot,
+        IsRunActive: () => WatcherChaosRun.IsRunActive,
+        CardPool: () => ModelDb.CardPool<WatcherCardPool>()));
+```
+
+This removes the need to intercept AutoAnthony's triggered-operation executor or its private Colorful Philosophers
+pool list. API-v2 adapters remain binary compatible and can migrate independently.
+
 ## Install run definitions
 
 At new-run creation or save restoration, build complete definitions and install them in contiguous slot order:
@@ -81,6 +96,11 @@ network authority, and card-pool exposure.
 The owning mod must register generator, runtime, optional presentation, and custom-keyword packages before the first
 profile/card query. It must also serialize the complete definition list and distribute the host's authoritative list
 to clients; the API verifies the contract but cannot create the owning mod's save or network field.
+
+At multiplayer run start, use `ComponentRunSettingsApi.TryResolveMultiplayer(modifiers, out settings)` so all peers
+use every host-owned generation option. Character combat hooks should call `ComponentTriggerApi.FirePlayerAsync` or
+`FireCardAsync`; generation UIs and Surprise-mode integration can use `ComponentGenerationProgressApi` and
+`ComponentSurpriseApi` instead of reflecting into internal classes.
 
 The subscribed Watcher 0.9.25 uses direct `CharacterModel`, `CardPoolModel`, and `CardModel` subclasses plus manual
 multiplayer ModelId registration. This is why the API accepts normal model types and stable IDs rather than BaseLib or

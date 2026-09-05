@@ -32,9 +32,15 @@
 - `ComponentRuntimeApi`：注册一个或一组运行时路由，提供 `HasRoute` 和 `RegisteredRoutes` 用于启动审计。
 - `ComponentPresentationApi.RegisterPackage`：原子注册自定义 opcode/variant 的额外 HoverTip。
 - `ComponentKeywordRuntimeApi.RegisterPackage`：把自定义关键词 ID 投影为原版 CardKeyword、语义 tag、提示和升级回调。
-- `ExternalComponentCharacterApi`：注册外部角色，安装、读取或清除本局定义。
+- `ExternalComponentCharacterApi`：注册外部角色，安装、读取或清除本局定义。API v3 的 `RegisterRuntime`
+  可选注册固定卡槽类型、本局活动状态和角色随机卡池，使持续能力和跨卡池事件无需补丁核心私有方法。
 - `IExternalAncientRelicAdapter`：让古老牙齿和尘封魔典支持外部角色，无需本模组写死角色 ID。
 - `ExternalChaosCardModel`：固定随机卡槽位的基类；外部模组只需覆盖 ProfileId、Slot 和 Pool。
+- `ComponentRunSettingsApi`：读取本地设置，或从联机载体统一解析房主的完整生成设置。
+- `ComponentGenerationProgressApi`：复用标准卡池生成/载入进度层。
+- `ComponentTriggerApi`：通过正式路径触发角色专属事件，保留递归保护、X 值快照、依赖解析和选牌收尾。
+- `ComponentSurpriseApi`：查询随机卡、已见状态和惊喜模式隐藏状态。
+- `CardNameGenerator.RegisterExternalParts`：原子注册人工审核过的中英文卡名词片，无需反射私有字典。
 
 ## 冻结与错误
 
