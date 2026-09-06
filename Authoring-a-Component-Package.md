@@ -70,6 +70,24 @@ var catalog = new ImmutableComponentCatalog(
 `TriggerOwners[i]` is `-1` for a top-level operation or the zero-based index of the trigger that owns operation `i`.
 Every recipe atom must also exist in the component catalog. Semantic IDs must be unique.
 
+For a reusable trigger/payoff pair, keep both atoms independent and express only the edge in `TriggerOwners`:
+
+```csharp
+var triggeredRecipe = recipe with
+{
+    Atoms = [afterEvent, reusablePayoff],
+    TriggerOwners = [-1, 0]
+};
+```
+
+The payoff retains its immediate RuntimeSpec and per-unit valuation. The trigger's relative cadence scales it during
+whole-card valuation. A compatible event-target trigger may supply the enemy for a reusable targeted payoff such as
+`T:Poison`. Do not encode “that enemy” as a second wording-specific effect.
+
+Do not split a transaction that must capture a selected card, target, current value, or future choice before firing.
+Also keep nonlinear count conversions atomic when neither half has a stable standalone value—for example,
+Target-Vulnerable-to-Strength.
+
 ## 3. Create and register the generation profile
 
 ```csharp

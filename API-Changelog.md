@@ -3,7 +3,7 @@
 [English](API-Changelog) | [简体中文](API-更新记录)
 
 This page records public integration changes. It is not the player-facing mod changelog. The documentation and
-version table below were verified against AutoAnthony `0.3.32` for Slay the Spire 2 `0.111.x`.
+version table below were verified against AutoAnthony `0.3.42` for Slay the Spire 2 `0.111.x`.
 
 ## Current version matrix
 
@@ -17,6 +17,7 @@ numbers.
 | `ChaosCardGenerator` | `ComponentLocalizationApi` | 2 | Named localization templates bound to RuntimeSpec slots |
 | `ChaosCardGenerator` | `ComponentValuationApi` | 1 | Custom opcode/variant valuation routes |
 | `ChaosCardGenerator` | `ComponentKeywordApi` | 1 | Stable custom keyword definitions and generation rules |
+| `ChaosCardGenerator` | `CardTinkeringApi` | 3 | Structured card persistence, valuation, validation, and rebuild |
 | `AutoAnthony` | `ExternalComponentCharacterApi` | 3 | External character identity, definitions, runtime host, and Ancient relic bridge |
 | `AutoAnthony` | `ComponentPresentationApi` | 2 | Atomic hover-tip route registration |
 | `AutoAnthony` | `ComponentRuntimeApi` | 1 | Structured opcode execution routes |
@@ -25,9 +26,29 @@ numbers.
 | `AutoAnthony` | `ComponentGenerationProgressApi` | 1 | Shared card-pool generation overlay |
 | `AutoAnthony` | `ComponentTriggerApi` | 1 | Safe player/card trigger dispatch and effective operation values |
 | `AutoAnthony` | `ComponentSurpriseApi` | 1 | Generated-card knowledge and concealment queries |
+| `AutoAnthony` | `AutoAnthonySettingsApi` | 1 | Read-only master/editor preference view |
 
 `CardNameGenerator.RegisterExternalParts` is also public in `0.3.32`. It atomically registers reviewed Chinese and
 English name morphology for an external source catalog, but does not have a separate version constant.
+
+## AutoAnthony 0.3.42 — structured editing and shared composition
+
+- Published `CardTinkeringApi` v3 for lossless structured-card serialization, production budget inspection,
+  composition validation, and description/upgrade rebuilds.
+- Published `AutoAnthonySettingsApi` v1 so a companion editor can honor the master switch and the user's
+  outside-combat editing preference without reflection.
+- Consolidated semantically identical built-in effects onto shared authoring components while preserving old
+  character-prefixed aliases for supported snapshots.
+- Standardized ordinary next-turn clauses as a trigger plus reusable payoff. Stateful delayed transactions remain
+  atomic when they must capture a card, target, current value, or future choice.
+- Unified selected-target and enemy-event Poison payoff through `T:Poison`; adapters should model target capability
+  structurally rather than introducing wording-specific copies.
+
+This release does not change `ComponentApi.ApiVersion`: the registration/profile contract remains v3. Consumers
+that use the new editor surfaces must check their own version constants and require AutoAnthony `0.3.42` or newer.
+
+Built-in legacy Template spellings are migration inputs, not a public list to clone into new packages. Match reusable
+effects by RuntimeSpec schema and author against the current catalog IDs.
 
 ## AutoAnthony 0.3.32 — external runtime integration
 

@@ -13,6 +13,7 @@
 | 关键词 | `ComponentKeywordRuntimeApi`、`IComponentKeywordRuntimeAdapter` | 将稳定自定义关键词 ID 投影为游戏内关键词和提示 |
 | 角色宿主 | `ExternalComponentCharacterApi`、`ExternalChaosCardModel` | 将固定 ModelDb 卡槽连接到本局定义 |
 | 宿主服务 | `ComponentRunSettingsApi`、`ComponentGenerationProgressApi`、`ComponentTriggerApi`、`ComponentSurpriseApi` | 无需反射即可复用设置、进度、触发和隐藏逻辑 |
+| 卡牌编辑 | `CardTinkeringApi`、`AutoAnthonySettingsApi` | 估值、校验并重建结构化卡牌，读取编辑功能设置 |
 | 卡名 | `CardNameGenerator.RegisterExternalParts` | 注册经人工审核的同角色中英文构词数据 |
 
 ## 基本原则
@@ -42,5 +43,19 @@ if (ComponentApi.ApiVersion != 3 || ComponentPackageApi.ApiVersion != 3
 以上只是核心接入路径的最低检查；适配器还应逐一检查自己实际调用的接口。完整矩阵见 [API 更新记录](API-更新记录)。
 `0.3.32` 新增的服务也要求依赖该模组版本，不能只凭早已是 v3 的 `ComponentApi` 判断。
 
+卡牌编辑器还应检查 `CardTinkeringApi.ApiVersion == 3`；读取编辑功能设置时应检查
+`AutoAnthonySettingsApi.ApiVersion == 1`，并要求东尼算法 `0.3.42` 或更新版本。
+
 推荐注册顺序：组件包 → 可选卡名词片 → 运行时路由 → 可选提示 → 自定义关键词投影 → 外部角色 → 可选运行期宿主。新一局或读档时调用
 `InstallDefinitions`，本局结束后调用 `ClearDefinitions`。
+
+## 组件身份与组合
+
+组件身份以 RuntimeSpec schema 为准，不以中文或英文描述为准。语义相同的即时效果跨角色共用同一组件；普通
+延迟效果使用 `C:NextTurnStart`、`C:NextTurnsStart` 等触发器连接同一个即时效果，估值只额外乘触发频率。
+
+如果效果必须提前保存选中的牌、目标、当前数值或未来选择流程，则仍保持原子组件。“按目标易伤层数获得力量”
+也保持原子化，因为易伤层数过高时力量的实际收益会递减。目标中毒统一使用 `T:Poison`：普通卡使用选中敌人，
+接在兼容的敌人事件触发器后则使用事件目标。
+
+角色前缀旧别名仅用于读取受支持的旧快照，不应用于新目录。触发器从属规则见[编写组件包](编写组件包)。

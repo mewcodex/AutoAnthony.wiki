@@ -13,6 +13,7 @@ Component API v3 separates the responsibilities that were previously coupled ins
 | Keywords | `ComponentKeywordRuntimeApi`, `IComponentKeywordRuntimeAdapter` | Projects stable custom keyword IDs into game cards and tips |
 | Character host | `ExternalComponentCharacterApi`, `ExternalChaosCardModel` | Connects fixed card models to run-scoped generated definitions |
 | Host services | `ComponentRunSettingsApi`, `ComponentGenerationProgressApi`, `ComponentTriggerApi`, `ComponentSurpriseApi` | Reuses settings, progress, trigger, and concealment behavior without reflection |
+| Card editing | `CardTinkeringApi`, `AutoAnthonySettingsApi` | Evaluates/rebuilds structured cards and exposes opt-in editor settings |
 | Naming | `CardNameGenerator.RegisterExternalParts` | Registers reviewed same-character bilingual name morphology |
 
 ## Design rules
@@ -45,6 +46,9 @@ This is the minimum guard for the core integration path. Check every additional 
 the complete [API Changelog](API-Changelog) version matrix. The services introduced in `0.3.32` also require that
 mod version even though the top-level `ComponentApi` was already v3.
 
+Card editors should additionally require `CardTinkeringApi.ApiVersion == 3`; integrations using the read-only editor
+preference should require `AutoAnthonySettingsApi.ApiVersion == 1` and AutoAnthony `0.3.42` or newer.
+
 ## Lifecycle
 
 Register in this order during your mod initializer:
@@ -62,3 +66,18 @@ At new-run or restore time, create complete `ChaosCardDefinition` records and ca
 `ClearDefinitions(profileId)`.
 
 Continue with [Authoring a Component Package](Authoring-a-Component-Package).
+
+## Composition identity
+
+RuntimeSpec schema identity—not localized text—is authoritative. Semantically identical immediate effects use one
+shared component even when their native sources belong to different characters. Ordinary delayed clauses compose a
+trigger such as `C:NextTurnStart` or `C:NextTurnsStart` with the same payoff used immediately; only trigger cadence
+changes valuation.
+
+Keep an operation atomic when it must capture a selected card, target, current value, or future choice before the
+delayed event. Target-Vulnerable-to-Strength is also intentionally atomic because high Vulnerable stacks give
+diminishing practical Strength value. Targeted Poison uses the same `T:Poison` component on a selected target or
+below a compatible enemy-event trigger.
+
+Character-prefixed legacy aliases remain readable for supported snapshots but are not valid IDs for new reviewed
+catalogs. See [Authoring a Component Package](Authoring-a-Component-Package) for trigger ownership rules.

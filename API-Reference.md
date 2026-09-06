@@ -75,6 +75,21 @@ over opcode-wide routes.
 
 Do not set both.
 
+### `CardTinkeringApi` v3
+
+- `SerializeCard` and `DeserializeCard` round-trip the card, RuntimeSpecs, named localization metadata, and upgrade
+  value-slot identities.
+- `Evaluate` supplies a compact display-oriented component/value breakdown.
+- `EvaluateBudget` exposes the exact whole-card budget terms used by generation: positive value, linear downside
+  compensation, downside multiplier, net value, and ordinary upper bound.
+- `EvaluateComponent` prices one component without inheriting its old card or trigger context.
+- `Validate(shell, operations)` checks X-resource compatibility, targets, trigger ownership, Power legality,
+  self-movement, cost reduction, and whole-assembly invariants.
+- `Rebuild` accepts only a valid operation list and regenerates localized descriptions and operation upgrades.
+
+The default overloads evaluate numeric-balanced mode. Pass `balancedValues: false` only when the caller explicitly
+wants the aggressive envelope. All values use hundredths of one point of ordinary single-target damage.
+
 ### `ComponentMultiplicity`
 
 - `Repeatable`: ordinary component.
@@ -127,6 +142,15 @@ Character registration freezes when definitions are first installed or read.
 - `ComponentSurpriseApi` exposes generated-card, known-card, and concealment queries without UI reflection.
 - `CardNameGenerator.RegisterExternalParts` atomically registers reviewed bilingual name morphology without
   reflecting into the built-in name dictionary.
+
+### `AutoAnthonySettingsApi` v1
+
+Read-only editor preferences:
+
+- `Enabled`: current master switch.
+- `AnytimeCardEditing`: whether the user permits the companion editor outside combat.
+
+This API intentionally cannot mutate settings and does not expose next-run-only generation choices.
 
 ## Deliberate boundaries
 

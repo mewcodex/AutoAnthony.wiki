@@ -3,7 +3,7 @@
 [English](API-Changelog) | [简体中文](API-更新记录)
 
 本页只记录面向模组作者的公开接口变化，不代替玩家可见的模组更新日志。以下文档和版本表已按东尼算法
-`0.3.32`、游戏 `0.111.x` 核对。
+`0.3.42`、游戏 `0.111.x` 核对。
 
 ## 当前版本矩阵
 
@@ -16,6 +16,7 @@
 | `ChaosCardGenerator` | `ComponentLocalizationApi` | 2 | 绑定 RuntimeSpec 槽位的具名本地化模板 |
 | `ChaosCardGenerator` | `ComponentValuationApi` | 1 | 自定义 opcode/variant 估值路由 |
 | `ChaosCardGenerator` | `ComponentKeywordApi` | 1 | 稳定自定义关键词定义和生成规则 |
+| `ChaosCardGenerator` | `CardTinkeringApi` | 3 | 结构化卡牌持久化、估值、校验和重建 |
 | `AutoAnthony` | `ExternalComponentCharacterApi` | 3 | 外部角色身份、定义、运行期宿主和先古遗物桥接 |
 | `AutoAnthony` | `ComponentPresentationApi` | 2 | 原子注册 HoverTip 路由 |
 | `AutoAnthony` | `ComponentRuntimeApi` | 1 | 结构化 opcode 执行路由 |
@@ -24,9 +25,24 @@
 | `AutoAnthony` | `ComponentGenerationProgressApi` | 1 | 共用卡池生成进度界面 |
 | `AutoAnthony` | `ComponentTriggerApi` | 1 | 安全分发玩家/卡牌触发器和读取实际 operation 数值 |
 | `AutoAnthony` | `ComponentSurpriseApi` | 1 | 查询随机卡、已知状态和是否应隐藏 |
+| `AutoAnthony` | `AutoAnthonySettingsApi` | 1 | 只读获取总开关和编辑功能偏好 |
 
 `0.3.32` 还公开了 `CardNameGenerator.RegisterExternalParts`，用于原子注册经人工拆分的中英文卡名构词数据；
 该入口没有单独的版本常量。
+
+## 东尼算法 0.3.42——结构化编辑与共享组合
+
+- 发布 `CardTinkeringApi` v3：完整序列化结构化卡牌、读取生产环境整卡预算、校验组件组合，并重建描述和升级。
+- 发布 `AutoAnthonySettingsApi` v1：配套编辑器无需反射即可遵守总开关和玩家的战斗外编辑偏好。
+- 将语义相同的内置效果统一为共享 authoring 组件；角色前缀旧别名仍可读取受支持的旧快照。
+- 普通下回合效果统一为触发器加通用结果；必须保存牌、目标、当前数值或未来选择流程的延迟事务保持原子化。
+- 选中目标和敌人事件触发后的中毒统一使用 `T:Poison`，目标能力由 RuntimeSpec 结构表达。
+
+本版不提升 `ComponentApi.ApiVersion`，因为注册和 profile 契约仍为 v3。使用新编辑接口的模组必须分别检查
+其版本常量，并要求东尼算法 `0.3.42` 或更新版本。
+
+内置旧 Template 名仅是迁移输入，不应复制到新组件包；请按 RuntimeSpec schema 匹配共享效果，并使用当前
+目录中的 authoring ID。
 
 ## 东尼算法 0.3.32——外部角色运行时接入
 

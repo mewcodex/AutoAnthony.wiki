@@ -25,5 +25,8 @@ Start with [Component API Overview](Component-API-Overview), then follow
 The API is framework-neutral. It works with direct `CharacterModel`/`CardPoolModel` implementations and does not
 require BaseLib or RitsuLib.
 
+Companion card editors should use the structured [Card Tinkering and Settings API](Card-Tinkering-and-Settings-API)
+instead of parsing localized descriptions or reflecting private generator methods.
+
 See [API Changelog](API-Changelog) before updating an adapter. Current package API version: `3`. This Wiki is
-verified against AutoAnthony `0.3.32`, targeting STS2 `0.111.x`.
+verified against AutoAnthony `0.3.42`, targeting STS2 `0.111.x`.
