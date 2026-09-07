@@ -13,7 +13,7 @@ Component API v3 separates the responsibilities that were previously coupled ins
 | Keywords | `ComponentKeywordRuntimeApi`, `IComponentKeywordRuntimeAdapter` | Projects stable custom keyword IDs into game cards and tips |
 | Character host | `ExternalComponentCharacterApi`, `ExternalChaosCardModel` | Connects fixed card models to run-scoped generated definitions |
 | Host services | `ComponentRunSettingsApi`, `ComponentGenerationProgressApi`, `ComponentTriggerApi`, `ComponentSurpriseApi` | Reuses settings, progress, trigger, and concealment behavior without reflection |
-| Card editing | `CardTinkeringApi`, `AutoAnthonySettingsApi` | Evaluates/rebuilds structured cards and exposes opt-in editor settings |
+| Card editing | `CardTinkeringApi`, `AutoAnthonySettingsApi`, `AutoAnthonyEditorApi` | Evaluates/rebuilds structured cards, reads opt-in settings, and explicitly rerolls one card's identity |
 | Naming | `CardNameGenerator.RegisterExternalParts` | Registers reviewed same-character bilingual name morphology |
 
 ## Design rules
@@ -46,8 +46,9 @@ This is the minimum guard for the core integration path. Check every additional 
 the complete [API Changelog](API-Changelog) version matrix. The services introduced in `0.3.32` also require that
 mod version even though the top-level `ComponentApi` was already v3.
 
-Card editors should additionally require `CardTinkeringApi.ApiVersion == 3`; integrations using the read-only editor
-preference should require `AutoAnthonySettingsApi.ApiVersion == 1` and AutoAnthony `0.3.42` or newer.
+Card editors should additionally require `CardTinkeringApi.ApiVersion == 5`; integrations reading the immutable
+settings snapshot should require `AutoAnthonySettingsApi.ApiVersion == 2`. Identity-changing editors must also
+require `AutoAnthonyEditorApi.ApiVersion == 1`.
 
 ## Lifecycle
 

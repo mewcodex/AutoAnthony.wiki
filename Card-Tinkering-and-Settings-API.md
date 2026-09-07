@@ -5,10 +5,11 @@
 This page is for companion mods that inspect or rearrange AutoAnthony cards. It documents the public bridge only;
 an editor remains responsible for its own UI, persistence, undo behavior, and multiplayer transport.
 
-Requires AutoAnthony `0.3.42` or newer:
+The current source API is intentionally breaking; it replaces the temporary v3/v1 editor contracts:
 
 ```csharp
-if (CardTinkeringApi.ApiVersion != 3 || AutoAnthonySettingsApi.ApiVersion != 1)
+if (CardTinkeringApi.ApiVersion != 5 || AutoAnthonySettingsApi.ApiVersion != 2
+    || AutoAnthonyEditorApi.ApiVersion != 1)
     throw new NotSupportedException("Unsupported AutoAnthony card-editing API.");
 ```
 
@@ -23,17 +24,24 @@ if (CardTinkeringApi.ApiVersion != 3 || AutoAnthonySettingsApi.ApiVersion != 1)
 ## Read the user's preference
 
 ```csharp
-if (!AutoAnthonySettingsApi.Enabled || !AutoAnthonySettingsApi.AnytimeCardEditing)
+AutoAnthonySettingsSnapshot settings = AutoAnthonySettingsApi.Current;
+if (!settings.Enabled || !settings.AnytimeCardEditing)
     return;
 ```
 
-The settings API is read-only. It exposes only the master switch and the opt-in preference for editing outside
-combat; it cannot change settings or expose next-run-only choices.
+The settings API is read-only. `Current` is one immutable snapshot containing every user-facing setting:
+the master switch, both numeric modes, Ultimate Chaos, starting-card replacement, original-pool preservation,
+random art, anytime editing, generation-mode tips, internal IDs, and the three Surprise modes. Derived
+`AnySurpriseMode` and `ActiveSurpriseMode` properties make the mutually exclusive display mode easy to consume.
+
+These are the user's persisted selections. For effective generation settings (including temporary migration
+overrides and the multiplayer host carrier), use `ComponentRunSettingsApi` instead.
 
 ## Inspect value
 
 ```csharp
-CardTinkeringBudgetBreakdown budget = CardTinkeringApi.EvaluateBudget(card);
+CardTinkeringCardAnalysis analysis = CardTinkeringApi.Analyze(card);
+CardTinkeringBudgetBreakdown budget = analysis.Budget;
 
 // This is the same production comparison used by balanced generation.
 bool aboveEnvelope = budget.NetValue > budget.OrdinaryUpperBound;
@@ -46,10 +54,13 @@ The native value currency is one hundredth of one point of ordinary single-targe
 - `DownsideMultiplier`: multiplicative capacity granted by strong downside rules; never below `1`.
 - `NetValue`: `(PositiveValue - LinearCompensation) / DownsideMultiplier`.
 - `OrdinaryUpperBound`: the shell's production upper bound for cost, rarity, type, fields, and mode.
+- `EffectiveCost`: the card's resource cost after expected Energy/Star refunds and the shared nonlinear cost curve.
+- `PositiveRewardFields`: the number of independently useful reward families used by the envelope.
 
-`Evaluate(card)` is a compact display-oriented summary. `EvaluateComponent(operation)` deliberately prices the
-component without a discount inherited from its old trigger: a moved payoff must earn its discount from its new
-trigger chain.
+`analysis.Components` contains both `AtomicValue` and the exact `ContextualValue`, plus trigger cadence, downside
+terms, and expected resource refund. `AnalyzeStandaloneComponent` is available for a component outside a card.
+Use `AnalyzeAtX(card, x)` for a concrete Energy-X/Star-X payment; `GetEffectiveCost` and `GetKeywordValue` expose the
+corresponding focused queries. No public valuation method uses reflection or a copied special-component list.
 
 ## Validate and rebuild
 
@@ -67,7 +78,9 @@ GeneratedCard rebuilt = CardTinkeringApi.Rebuild(card, proposed, proposedUpgrade
 ```
 
 Validation covers trigger ownership/order, target availability, X-resource compatibility, Power-only operations,
-self-card movement, Grand Finale/return-to-hand costs, numeric self-cost reduction, and common assembly exclusions.
+self-card movement, selectors, Grand Finale/return-to-hand costs, numeric self-cost reduction, and contextual
+component dependencies. During drag/drop only, pass `CardTinkeringValidationOptions` to allow incomplete triggers,
+orphan selectors, or temporarily missing selectors; the default remains strict for save/commit.
 Do not repair an invalid result at runtime; keep the original card or ask the user to change the composition.
 
 `Rebuild` retains shell-level upgrade effects, applies the supplied operation upgrades, and renders Chinese and
@@ -89,6 +102,28 @@ the JSON by hand.
 In multiplayer, one peer must own the edit. Send that serialized payload to every client and install the same
 ordered result. AutoAnthony validates and reconstructs the card but does not provide the editor's network message or
 save field.
+
+## Reroll one generated card's identity
+
+Ordinary component editing deliberately preserves a card's name and portrait. A deliberate right-click reroll must
+use `AutoAnthonyEditorApi` v1:
+
+```csharp
+AutoAnthonyEditorIdentity identity =
+    AutoAnthonyEditorApi.RerollEditorIdentity(liveCard.Generated, seed);
+GeneratedCard rebuilt = CardTinkeringApi.Rebuild(liveCard.Generated, proposed);
+AutoAnthonyEditorApi.ApplyEditorDefinition(liveCard, rebuilt, identity);
+```
+
+`RerollEditorIdentity` does not mutate the card. For a fixed card and seed it deterministically selects a related
+same-character bilingual name and a related portrait using the production component/cost/type/color ranking. It
+preserves the Strike and Form naming rules. Ordinary cards exclude Ancient art; Ancient cards use only their own
+character's Ancient sources. Random Card Art variants are retained by source and variant ID, with the native source
+as a safe fallback when that cosmetic provider is absent on a save-loading or multiplayer machine.
+
+`ApplyEditorDefinition` is the explicit permission boundary. It may replace the name and one card instance's art,
+but still rejects cost, Star cost, type, target, rarity, character, tags, or shell-upgrade changes. The identity and
+definition are saved on that card. Direct `ApplyTinkeredDefinition` calls continue to reject identity changes.
 
 ## Trigger and atomic-component guidance
 

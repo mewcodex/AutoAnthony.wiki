@@ -17,17 +17,20 @@
   `[[token]]` 等占位符直接绑定 RuntimeSpec 数值/文本槽。
 - `ComponentKeywordApi`：注册稳定 ASCII 自定义关键词 ID 和可选的确定性合法性规则，不扩展游戏封闭枚举。
 
-### `CardTinkeringApi` v3
+### `CardTinkeringApi` v5
 
 - `SerializeCard` / `DeserializeCard`：完整往返卡牌、RuntimeSpec、具名本地化元数据和升级数值槽位。
-- `Evaluate`：返回适合界面展示的组件与整卡价值摘要。
-- `EvaluateBudget`：返回生成器实际使用的正面价值、线性负面补偿、倍率补偿、净价值和普通上界。
-- `EvaluateComponent`：脱离原卡和原触发器上下文，对单个组件定价。
-- `Validate`：检查 X 资源、目标、触发器从属、能力牌限制、本卡移动、减费和整卡组合规则。
+- `Analyze(card, options)`：一次返回生成器实际使用的整卡预算，以及各 operation 的原子/上下文价值、
+  触发倍率、负面代价和预期资源返还。
+- `AnalyzeAtX`：按具体 X 支付值分析普通能量 X/蓝星 X 卡。
+- `AnalyzeStandaloneComponent`：脱离卡牌上下文分析单个 operation。
+- `GetEffectiveCost` / `GetKeywordValue`：读取有效费用和关键词价值。
+- `Validate`：检查 X 资源、目标、触发器从属、选牌槽、上下文依赖、能力牌限制、本卡移动、减费和整卡组合规则；
+  可通过 options 仅为拖放中间状态放宽完整性检查。
 - `Rebuild`：只接受通过校验的组件列表，并重新生成双语描述和组件升级。
 
-默认重载按数值平衡模式估值；只有明确需要激进模式时才传入 `balancedValues: false`。价值单位均为普通
-单体伤害一点的百分之一。
+`CardTinkeringEvaluationOptions` 默认使用数值平衡模式且不解析 X；只有明确分析激进模式卡牌时才关闭
+`BalancedValues`。价值单位均为普通单体伤害一点的百分之一。
 
 负面价值可以在 `ComponentValuationRegistration` 中选择一种方式：
 
@@ -54,14 +57,18 @@
 - `ComponentSurpriseApi`：查询随机卡、已见状态和惊喜模式隐藏状态。
 - `CardNameGenerator.RegisterExternalParts`：原子注册人工审核过的中英文卡名词片，无需反射私有字典。
 
-### `AutoAnthonySettingsApi` v1
+### `AutoAnthonySettingsApi` v2
 
-只读提供：
+`Current` 返回不可变的 `AutoAnthonySettingsSnapshot`，覆盖全部 13 个用户可见设置，并派生
+`AnySurpriseMode` 和 `ActiveSurpriseMode`。这里读取的是本机持久化选择；本局实际生成设置和联机房主设置
+应使用 `ComponentRunSettingsApi`。该接口不能修改设置。
 
-- `Enabled`：模组总开关当前状态。
-- `AnytimeCardEditing`：玩家是否允许配套编辑器在战斗外编辑卡牌。
+### `AutoAnthonyEditorApi` v1
 
-该接口不能修改设置，也不公开仅在下一局生效的生成选项。
+- `RerollEditorIdentity(card, seed)` 按正式相关性规则确定性地选择同角色双语卡名和卡图身份，不修改卡牌。
+- `ApplyEditorDefinition(card, definition, identity)` 是唯一允许更换单卡名称和卡图的显式入口；其它牌壳字段
+  仍不可改变，结果通过 SavedProperty 保存。
+- 普通牌排除先古图；先古牌仅使用所属角色的原版先古来源。可选卡图模组缺失时回退到稳定原版来源。
 
 ## 冻结与错误
 

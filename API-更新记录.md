@@ -16,7 +16,7 @@
 | `ChaosCardGenerator` | `ComponentLocalizationApi` | 2 | 绑定 RuntimeSpec 槽位的具名本地化模板 |
 | `ChaosCardGenerator` | `ComponentValuationApi` | 1 | 自定义 opcode/variant 估值路由 |
 | `ChaosCardGenerator` | `ComponentKeywordApi` | 1 | 稳定自定义关键词定义和生成规则 |
-| `ChaosCardGenerator` | `CardTinkeringApi` | 3 | 结构化卡牌持久化、估值、校验和重建 |
+| `ChaosCardGenerator` | `CardTinkeringApi` | 5 | 结构化卡牌持久化、估值、校验和重建 |
 | `AutoAnthony` | `ExternalComponentCharacterApi` | 3 | 外部角色身份、定义、运行期宿主和先古遗物桥接 |
 | `AutoAnthony` | `ComponentPresentationApi` | 2 | 原子注册 HoverTip 路由 |
 | `AutoAnthony` | `ComponentRuntimeApi` | 1 | 结构化 opcode 执行路由 |
@@ -25,10 +25,22 @@
 | `AutoAnthony` | `ComponentGenerationProgressApi` | 1 | 共用卡池生成进度界面 |
 | `AutoAnthony` | `ComponentTriggerApi` | 1 | 安全分发玩家/卡牌触发器和读取实际 operation 数值 |
 | `AutoAnthony` | `ComponentSurpriseApi` | 1 | 查询随机卡、已知状态和是否应隐藏 |
-| `AutoAnthony` | `AutoAnthonySettingsApi` | 1 | 只读获取总开关和编辑功能偏好 |
+| `AutoAnthony` | `AutoAnthonySettingsApi` | 2 | 只读获取全部用户可见设置快照 |
+| `AutoAnthony` | `AutoAnthonyEditorApi` | 1 | 显式重随机并应用单卡名称与卡图身份 |
 
 `0.3.32` 还公开了 `CardNameGenerator.RegisterExternalParts`，用于原子注册经人工拆分的中英文卡名构词数据；
 该入口没有单独的版本常量。
+
+## 当前源码——编辑接口重设计
+
+- `AutoAnthonySettingsApi` v2 以 `Current` 不可变快照替代零散属性，覆盖全部 13 个用户可见设置；历史记录
+  内部数据和生成临时覆盖仍不公开。
+- `CardTinkeringApi` v5 以 `Analyze`、`AnalyzeAtX` 和聚焦查询替代拆散的 `Evaluate*` 方法。组件结果同时
+  包含原子/上下文价值、触发频率、负面定价和资源返还。
+- 配套编辑器不再反射私有平衡类，也不再补丁私有估值方法。
+- 卡牌 payload schema 升至 2；临时开发期的旧 Card Tinkering payload 有意不兼容。
+- `AutoAnthonyEditorApi` v1 提供确定性的身份重随机和随存档保存的显式应用入口；普通组件编辑仍不能改名或
+  覆盖卡图。
 
 ## 东尼算法 0.3.42——结构化编辑与共享组合
 

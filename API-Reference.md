@@ -75,20 +75,22 @@ over opcode-wide routes.
 
 Do not set both.
 
-### `CardTinkeringApi` v3
+### `CardTinkeringApi` v5
 
 - `SerializeCard` and `DeserializeCard` round-trip the card, RuntimeSpecs, named localization metadata, and upgrade
   value-slot identities.
-- `Evaluate` supplies a compact display-oriented component/value breakdown.
-- `EvaluateBudget` exposes the exact whole-card budget terms used by generation: positive value, linear downside
-  compensation, downside multiplier, net value, and ordinary upper bound.
-- `EvaluateComponent` prices one component without inheriting its old card or trigger context.
-- `Validate(shell, operations)` checks X-resource compatibility, targets, trigger ownership, Power legality,
-  self-movement, cost reduction, and whole-assembly invariants.
+- `Analyze(card, options)` returns one exact production analysis containing the whole-card budget and every
+  operation's atomic/contextual value, trigger multiplier, downside terms, and expected resource refund.
+- `AnalyzeAtX(card, resolvedX, balancedValues)` evaluates an Energy-X/Star-X card at a concrete payment.
+- `AnalyzeStandaloneComponent` prices one operation outside a card context.
+- `GetEffectiveCost` and `GetKeywordValue` expose focused resource/keyword queries.
+- `Validate(shell, operations, options)` checks X-resource compatibility, targets, trigger ownership, selectors,
+  contextual dependencies, Power legality, self-movement, cost reduction, and whole-assembly invariants. Optional
+  relaxed flags exist only for an editor's intermediate drag/drop state.
 - `Rebuild` accepts only a valid operation list and regenerates localized descriptions and operation upgrades.
 
-The default overloads evaluate numeric-balanced mode. Pass `balancedValues: false` only when the caller explicitly
-wants the aggressive envelope. All values use hundredths of one point of ordinary single-target damage.
+`CardTinkeringEvaluationOptions` defaults to numeric-balanced mode and unresolved X. Set `BalancedValues` to false
+only for an aggressive-mode card. All values use hundredths of one point of ordinary single-target damage.
 
 ### `ComponentMultiplicity`
 
@@ -143,14 +145,20 @@ Character registration freezes when definitions are first installed or read.
 - `CardNameGenerator.RegisterExternalParts` atomically registers reviewed bilingual name morphology without
   reflecting into the built-in name dictionary.
 
-### `AutoAnthonySettingsApi` v1
+### `AutoAnthonySettingsApi` v2
 
-Read-only editor preferences:
+`Current` returns an immutable `AutoAnthonySettingsSnapshot` containing all thirteen user-facing preferences. It
+also derives `AnySurpriseMode` and `ActiveSurpriseMode`. The snapshot reports persisted local choices only; use
+`ComponentRunSettingsApi` for effective run generation and multiplayer host settings. The API cannot mutate them.
 
-- `Enabled`: current master switch.
-- `AnytimeCardEditing`: whether the user permits the companion editor outside combat.
+### `AutoAnthonyEditorApi` v1
 
-This API intentionally cannot mutate settings and does not expose next-run-only generation choices.
+- `RerollEditorIdentity(card, seed)` deterministically selects a related same-character bilingual name and a
+  production-compatible portrait identity without mutating the card.
+- `ApplyEditorDefinition(card, definition, identity)` is the explicit boundary that may change one generated card's
+  name and art. All non-identity shell fields remain immutable, and the result is stored in saved properties.
+- Ordinary portraits exclude Ancient sources. Ancient portraits are restricted to the card character's native
+  Ancient sources. Optional art-mod variants fall back to the stable native source when unavailable.
 
 ## Deliberate boundaries
 

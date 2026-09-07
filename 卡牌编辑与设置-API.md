@@ -5,10 +5,11 @@
 本页面向检查或重新组合东尼算法卡牌的配套模组，只描述公开桥接接口。编辑器仍需自行负责界面、持久化、撤销
 操作和联机传输。
 
-要求东尼算法 `0.3.42` 或更新版本：
+当前源码接口有意进行不向前兼容的调整，替代临时的 v3/v1 编辑接口：
 
 ```csharp
-if (CardTinkeringApi.ApiVersion != 3 || AutoAnthonySettingsApi.ApiVersion != 1)
+if (CardTinkeringApi.ApiVersion != 5 || AutoAnthonySettingsApi.ApiVersion != 2
+    || AutoAnthonyEditorApi.ApiVersion != 1)
     throw new NotSupportedException("Unsupported AutoAnthony card-editing API.");
 ```
 
@@ -23,16 +24,23 @@ if (CardTinkeringApi.ApiVersion != 3 || AutoAnthonySettingsApi.ApiVersion != 1)
 ## 读取玩家设置
 
 ```csharp
-if (!AutoAnthonySettingsApi.Enabled || !AutoAnthonySettingsApi.AnytimeCardEditing)
+AutoAnthonySettingsSnapshot settings = AutoAnthonySettingsApi.Current;
+if (!settings.Enabled || !settings.AnytimeCardEditing)
     return;
 ```
 
-该接口只读，只公开模组总开关和玩家是否允许战斗外编辑；不能更改设置，也不公开仅在下一局生效的选项。
+该接口只读。`Current` 是一次不可变快照，包含全部用户可见选项：总开关、两种数值模式、究极混沌、替换
+初始牌、保留原版卡池、随机卡图、随时编辑、生成模式提示、内部 ID，以及三种惊喜模式。派生属性
+`AnySurpriseMode` 和 `ActiveSurpriseMode` 可直接读取当前显示模式。
+
+这些字段表示本机玩家保存的选择。生成时的实际设置（包括迁移临时覆盖和联机房主权威设置）仍应读取
+`ComponentRunSettingsApi`。
 
 ## 读取价值
 
 ```csharp
-CardTinkeringBudgetBreakdown budget = CardTinkeringApi.EvaluateBudget(card);
+CardTinkeringCardAnalysis analysis = CardTinkeringApi.Analyze(card);
+CardTinkeringBudgetBreakdown budget = analysis.Budget;
 
 // 与数值平衡模式生成时使用同一个比较式。
 bool aboveEnvelope = budget.NetValue > budget.OrdinaryUpperBound;
@@ -45,9 +53,12 @@ bool aboveEnvelope = budget.NetValue > budget.OrdinaryUpperBound;
 - `DownsideMultiplier`：强负面效果提供的容量倍率，最低为 `1`。
 - `NetValue`：`(PositiveValue - LinearCompensation) / DownsideMultiplier`。
 - `OrdinaryUpperBound`：对应费用、稀有度、类型、字段数和数值模式的生成上界。
+- `EffectiveCost`：扣除预期普通能量/蓝星返还并应用统一费用曲线后的有效费用。
+- `PositiveRewardFields`：整卡上界使用的独立正面收益类别数。
 
-`Evaluate(card)` 提供适合界面显示的简略结果。`EvaluateComponent(operation)` 不继承组件原先触发器给予的
-折扣；把结果组件移动到新位置后，必须由新的触发链重新提供折扣。
+`analysis.Components` 同时给出 `AtomicValue` 和准确的 `ContextualValue`，并包含触发倍率、负面代价和预期
+资源返还。脱离卡牌可用 `AnalyzeStandaloneComponent`；X 费牌用 `AnalyzeAtX(card, x)`。另有
+`GetEffectiveCost`、`GetKeywordValue` 两个聚焦查询。公开估值路径不再依赖反射或复制的特殊组件名单。
 
 ## 校验与重建
 
@@ -64,8 +75,9 @@ if (!validation.IsValid)
 GeneratedCard rebuilt = CardTinkeringApi.Rebuild(card, proposed, proposedUpgradeEffects);
 ```
 
-校验覆盖触发器顺序和从属、目标来源、X 资源类型、能力牌专属组件、本卡移动、华丽收场/回手费用、数值减费
-以及通用组合排斥。不要在运行时强行修补无效组合；应保留原牌或让玩家修改方案。
+校验覆盖触发器顺序和从属、目标来源、X 资源类型、能力牌专属组件、本卡移动、选牌槽、华丽收场/回手费用、
+数值减费和上下文依赖。仅在拖放中间状态可传 `CardTinkeringValidationOptions`，临时允许空触发器、孤立选牌器
+或暂缺选牌器；保存/提交时必须使用默认严格校验。
 
 `Rebuild` 会保留卡牌壳本身的升级，把传入的组件升级应用到新列表，并从结构化本地化重新渲染中英文描述。
 输入卡牌本身不会被修改。
@@ -84,6 +96,26 @@ GeneratedCard restored = CardTinkeringApi.DeserializeCard(payload);
 
 联机时必须由一个权威端完成编辑，再把同一个 payload 发给所有客户端并按相同顺序安装。东尼算法负责校验和
 重建，但不会代替编辑器定义网络消息或存档字段。
+
+## 重随机单张生成牌的身份
+
+普通组件编辑有意保持卡名和卡图不变。右键重随机身份必须显式使用 `AutoAnthonyEditorApi` v1：
+
+```csharp
+AutoAnthonyEditorIdentity identity =
+    AutoAnthonyEditorApi.RerollEditorIdentity(liveCard.Generated, seed);
+GeneratedCard rebuilt = CardTinkeringApi.Rebuild(liveCard.Generated, proposed);
+AutoAnthonyEditorApi.ApplyEditorDefinition(liveCard, rebuilt, identity);
+```
+
+`RerollEditorIdentity` 不会修改卡牌；相同的卡牌和 seed 会得到确定的结果。它复用正式生成器按组件、费用、
+类型和卡色判断相关性的规则，只从当前角色的人工拆分词块中生成双语卡名，并保持“打击”和“形态”的特殊
+后缀规则。普通牌排除尺寸不同的先古卡图；先古牌只使用所属角色自己的先古图。开启随机卡图时会保存来源和
+变体 ID；读档或联机设备缺少对应卡图模组时，安全回退到同一原版来源卡图。
+
+`ApplyEditorDefinition` 是唯一显式授权更换身份的接口。它允许修改名称和这一张牌的卡图，但仍拒绝改变普通
+费用、蓝星费用、类型、目标、稀有度、角色、关键词或牌壳升级行为。身份和 definition 都随该牌存档。
+直接调用 `ApplyTinkeredDefinition` 仍然拒绝身份变化。
 
 ## 触发器与原子组件
 

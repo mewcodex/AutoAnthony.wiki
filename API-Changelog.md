@@ -17,7 +17,7 @@ numbers.
 | `ChaosCardGenerator` | `ComponentLocalizationApi` | 2 | Named localization templates bound to RuntimeSpec slots |
 | `ChaosCardGenerator` | `ComponentValuationApi` | 1 | Custom opcode/variant valuation routes |
 | `ChaosCardGenerator` | `ComponentKeywordApi` | 1 | Stable custom keyword definitions and generation rules |
-| `ChaosCardGenerator` | `CardTinkeringApi` | 3 | Structured card persistence, valuation, validation, and rebuild |
+| `ChaosCardGenerator` | `CardTinkeringApi` | 5 | Structured card persistence, valuation, validation, and rebuild |
 | `AutoAnthony` | `ExternalComponentCharacterApi` | 3 | External character identity, definitions, runtime host, and Ancient relic bridge |
 | `AutoAnthony` | `ComponentPresentationApi` | 2 | Atomic hover-tip route registration |
 | `AutoAnthony` | `ComponentRuntimeApi` | 1 | Structured opcode execution routes |
@@ -26,10 +26,22 @@ numbers.
 | `AutoAnthony` | `ComponentGenerationProgressApi` | 1 | Shared card-pool generation overlay |
 | `AutoAnthony` | `ComponentTriggerApi` | 1 | Safe player/card trigger dispatch and effective operation values |
 | `AutoAnthony` | `ComponentSurpriseApi` | 1 | Generated-card knowledge and concealment queries |
-| `AutoAnthony` | `AutoAnthonySettingsApi` | 1 | Read-only master/editor preference view |
+| `AutoAnthony` | `AutoAnthonySettingsApi` | 2 | Read-only snapshot of all user-facing settings |
+| `AutoAnthony` | `AutoAnthonyEditorApi` | 1 | Explicit per-card name and portrait reroll/apply boundary |
 
 `CardNameGenerator.RegisterExternalParts` is also public in `0.3.32`. It atomically registers reviewed Chinese and
 English name morphology for an external source catalog, but does not have a separate version constant.
+
+## Current source — editor contract redesign
+
+- `AutoAnthonySettingsApi` v2 replaces individual properties with `Current`, an immutable snapshot of all thirteen
+  user-facing settings. Internal history bookkeeping and temporary generation overrides remain private.
+- `CardTinkeringApi` v5 replaces the split `Evaluate*` calls with `Analyze`, `AnalyzeAtX`, and focused queries.
+  Component results now include atomic and contextual values, trigger cadence, downside pricing, and resource refund.
+- The companion editor no longer reflects into private balance classes or patches private valuation methods.
+- The card payload schema advances to 2. Older temporary Card Tinkering payloads are intentionally unsupported.
+- `AutoAnthonyEditorApi` v1 adds deterministic identity rerolls and an explicit, save-safe application boundary;
+  ordinary tinkering remains unable to rename cards or override portraits.
 
 ## AutoAnthony 0.3.42 — structured editing and shared composition
 
