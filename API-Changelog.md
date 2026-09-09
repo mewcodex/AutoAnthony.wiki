@@ -3,7 +3,7 @@
 [English](API-Changelog) | [简体中文](API-更新记录)
 
 This page records public integration changes. It is not the player-facing mod changelog. The documentation and
-version table below were verified against AutoAnthony `0.3.42` for Slay the Spire 2 `0.111.x`.
+version table below were verified against AutoAnthony `0.3.70` for Slay the Spire 2 `0.111.x`.
 
 ## Current version matrix
 
@@ -17,24 +17,41 @@ numbers.
 | `ChaosCardGenerator` | `ComponentLocalizationApi` | 2 | Named localization templates bound to RuntimeSpec slots |
 | `ChaosCardGenerator` | `ComponentValuationApi` | 1 | Custom opcode/variant valuation routes |
 | `ChaosCardGenerator` | `ComponentKeywordApi` | 1 | Stable custom keyword definitions and generation rules |
-| `ChaosCardGenerator` | `CardTinkeringApi` | 5 | Structured card persistence, valuation, validation, and rebuild |
-| `AutoAnthony` | `ExternalComponentCharacterApi` | 3 | External character identity, definitions, runtime host, and Ancient relic bridge |
+| `ChaosCardGenerator` | `CardTinkeringApi` | 6 | Profile-aware palette, persistence, valuation, validation, and rebuild |
+| `ChaosCardGenerator` | `NativeCardDecompositionApi` | 1 | Read-only reviewed native-card component catalog |
+| `AutoAnthony` | `ExternalComponentCharacterApi` | 4 | External profile identity, definitions, runtime host, and Ancient relic bridge |
 | `AutoAnthony` | `ComponentPresentationApi` | 2 | Atomic hover-tip route registration |
 | `AutoAnthony` | `ComponentRuntimeApi` | 1 | Structured opcode execution routes |
 | `AutoAnthony` | `ComponentKeywordRuntimeApi` | 1 | Custom keyword projection into cards and tips |
-| `AutoAnthony` | `ComponentRunSettingsApi` | 1 | Local and host-authoritative generation settings |
+| `AutoAnthony` | `ComponentRunSettingsApi` | 2 | Local and host-authoritative generation settings |
 | `AutoAnthony` | `ComponentGenerationProgressApi` | 1 | Shared card-pool generation overlay |
 | `AutoAnthony` | `ComponentTriggerApi` | 1 | Safe player/card trigger dispatch and effective operation values |
 | `AutoAnthony` | `ComponentSurpriseApi` | 1 | Generated-card knowledge and concealment queries |
-| `AutoAnthony` | `AutoAnthonySettingsApi` | 2 | Read-only snapshot of all user-facing settings |
-| `AutoAnthony` | `AutoAnthonyEditorApi` | 1 | Explicit per-card name and portrait reroll/apply boundary |
+| `AutoAnthony` | `AutoAnthonySettingsApi` | 4 | Read-only snapshot of all user-facing settings |
+| `AutoAnthony` | `AutoAnthonyEditorApi` | 2 | Optional external editor capabilities and per-card identity boundary |
+| `AutoAnthony` | `AutoAnthonyFreeformCardApi` | 2 | Built-in and profile-aware generated-card host creation |
+| `AutoAnthony` | `AutoAnthonyNativeCardApi` | 3 | Built-in and optional external native-card adapters |
 
 `CardNameGenerator.RegisterExternalParts` is also public in `0.3.32`. It atomically registers reviewed Chinese and
 English name morphology for an external source catalog, but does not have a separate version constant.
 
-## Current source — editor contract redesign
+## AutoAnthony 0.3.70 — profile-aware optional editing
 
-- `AutoAnthonySettingsApi` v2 replaces individual properties with `Current`, an immutable snapshot of all thirteen
+- `CardTinkeringApi` v6 enumerates components and keywords by stable Profile ID and exposes localization-independent
+  `ComponentCategory` metadata.
+- `ExternalComponentCharacterApi` v4 resolves the profile which owns a generated card or is active for a player.
+- `AutoAnthonyEditorApi` v2 makes every external editor feature an explicit capability. Registering an AA character
+  alone grants no Card Tinkering support.
+- `AutoAnthonyFreeformCardApi` v2 can create previews, deck cards, and combat cards through an external Profile's
+  registered host, but only after the owning mod opts into freeform creation.
+- `AutoAnthonyNativeCardApi` v3 accepts optional external native-card adapters. Registering one opts that Profile into
+  native decomposition and freeform creation.
+- Custom keyword definitions may expose Chinese and English display names, and editor palettes report base/add/remove
+  availability from the resolved Profile's keyword policy.
+
+## Earlier editor contract redesign
+
+- `AutoAnthonySettingsApi` v2 introduced `Current`; v4 expands its immutable snapshot to all fifteen
   user-facing settings. Internal history bookkeeping and temporary generation overrides remain private.
 - `CardTinkeringApi` v5 replaces the split `Evaluate*` calls with `Analyze`, `AnalyzeAtX`, and focused queries.
   Component results now include atomic and contextual values, trigger cadence, downside pricing, and resource refund.

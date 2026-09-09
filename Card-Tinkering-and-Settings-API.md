@@ -8,8 +8,8 @@ an editor remains responsible for its own UI, persistence, undo behavior, and mu
 The current source API is intentionally breaking; it replaces the temporary v3/v1 editor contracts:
 
 ```csharp
-if (CardTinkeringApi.ApiVersion != 5 || AutoAnthonySettingsApi.ApiVersion != 2
-    || AutoAnthonyEditorApi.ApiVersion != 1)
+if (CardTinkeringApi.ApiVersion != 6 || AutoAnthonySettingsApi.ApiVersion != 4
+    || AutoAnthonyEditorApi.ApiVersion != 2)
     throw new NotSupportedException("Unsupported AutoAnthony card-editing API.");
 ```
 
@@ -21,6 +21,14 @@ if (CardTinkeringApi.ApiVersion != 5 || AutoAnthonySettingsApi.ApiVersion != 2
 - Validate the complete proposed operation list before rebuilding or installing it.
 - Synchronize the serialized result from one authority in multiplayer. Do not let peers rebuild independently.
 
+## Resolve a profile palette
+
+Use `CardTinkeringApi.GetComponentPrototypes(profileId)` and `GetKeywordPrototypes(profileId)` for built-in and
+external profiles. Entries carry the stable profile ID, borrowed balance archetype, structured operation, reference
+requirements, and `ComponentCategory`; an editor must not classify components by localized text. A character may
+support AutoAnthony without supporting any editor feature, so check `AutoAnthonyEditorApi.Supports(...)` before
+offering creation, identity rerolls, or native-card decomposition.
+
 ## Read the user's preference
 
 ```csharp
@@ -29,7 +37,7 @@ if (!settings.Enabled || !settings.AnytimeCardEditing)
     return;
 ```
 
-The settings API is read-only. `Current` is one immutable snapshot containing every user-facing setting:
+The settings API is read-only. `Current` is one immutable snapshot containing all fifteen user-facing settings:
 the master switch, both numeric modes, Ultimate Chaos, starting-card replacement, original-pool preservation,
 random art, anytime editing, generation-mode tips, internal IDs, and the three Surprise modes. Derived
 `AnySurpriseMode` and `ActiveSurpriseMode` properties make the mutually exclusive display mode easy to consume.
@@ -106,7 +114,7 @@ save field.
 ## Reroll one generated card's identity
 
 Ordinary component editing deliberately preserves a card's name and portrait. A deliberate right-click reroll must
-use `AutoAnthonyEditorApi` v1:
+use `AutoAnthonyEditorApi` v2:
 
 ```csharp
 AutoAnthonyEditorIdentity identity =
@@ -124,6 +132,12 @@ as a safe fallback when that cosmetic provider is absent on a save-loading or mu
 `ApplyEditorDefinition` is the explicit permission boundary. It may replace the name and one card instance's art,
 but still rejects cost, Star cost, type, target, rarity, character, tags, or shell-upgrade changes. The identity and
 definition are saved on that card. Direct `ApplyTinkeredDefinition` calls continue to reject identity changes.
+
+For an external profile, call the overloads which take `profileId`. The character mod must explicitly register the
+needed `ExternalEditorCapabilities`; ordinary `ExternalComponentCharacterApi.Register` and `RegisterRuntime` calls
+grant none. `RegisterIdentityProvider` opts into generated-card editing and identity rerolls. Registering an external
+native-card adapter opts into native decomposition and freeform creation. A generation-only AA adapter therefore
+does not need to support or depend on Card Tinkering.
 
 ## Trigger and atomic-component guidance
 

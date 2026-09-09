@@ -38,7 +38,7 @@ Check the versions before registering:
 
 ```csharp
 if (ComponentApi.ApiVersion != 3 || ComponentPackageApi.ApiVersion != 3
-    || ComponentRuntimeApi.ApiVersion != 1 || ExternalComponentCharacterApi.ApiVersion != 3)
+    || ComponentRuntimeApi.ApiVersion != 1 || ExternalComponentCharacterApi.ApiVersion != 4)
     throw new NotSupportedException("Unsupported AutoAnthony Component API version.");
 ```
 
@@ -46,9 +46,13 @@ This is the minimum guard for the core integration path. Check every additional 
 the complete [API Changelog](API-Changelog) version matrix. The services introduced in `0.3.32` also require that
 mod version even though the top-level `ComponentApi` was already v3.
 
-Card editors should additionally require `CardTinkeringApi.ApiVersion == 5`; integrations reading the immutable
-settings snapshot should require `AutoAnthonySettingsApi.ApiVersion == 2`. Identity-changing editors must also
-require `AutoAnthonyEditorApi.ApiVersion == 1`.
+Card editors should additionally require `CardTinkeringApi.ApiVersion == 6`; integrations reading the immutable
+settings snapshot should require `AutoAnthonySettingsApi.ApiVersion == 4`. Identity-changing editors must also
+require `AutoAnthonyEditorApi.ApiVersion == 2`.
+
+External character registration is sufficient for AutoAnthony generation and runtime support. Editor integration is
+separate and opt-in: do not register `ExternalEditorCapabilities` unless the character explicitly supports the
+requested editing, freeform-creation, identity, or native-decomposition feature.
 
 ## Lifecycle
 

@@ -8,8 +8,8 @@
 当前源码接口有意进行不向前兼容的调整，替代临时的 v3/v1 编辑接口：
 
 ```csharp
-if (CardTinkeringApi.ApiVersion != 5 || AutoAnthonySettingsApi.ApiVersion != 2
-    || AutoAnthonyEditorApi.ApiVersion != 1)
+if (CardTinkeringApi.ApiVersion != 6 || AutoAnthonySettingsApi.ApiVersion != 4
+    || AutoAnthonyEditorApi.ApiVersion != 2)
     throw new NotSupportedException("Unsupported AutoAnthony card-editing API.");
 ```
 
@@ -21,6 +21,13 @@ if (CardTinkeringApi.ApiVersion != 5 || AutoAnthonySettingsApi.ApiVersion != 2
 - 重建或安装前，必须校验完整的候选 operation 列表。
 - 联机时只允许一个权威端生成结果并同步序列化数据，不允许各客户端分别重建。
 
+## 读取 Profile 组件面板
+
+内置和外部 Profile 都应使用 `CardTinkeringApi.GetComponentPrototypes(profileId)` 与
+`GetKeywordPrototypes(profileId)`。返回项包含稳定 Profile ID、借用的平衡原型、结构化 operation、引用要求和
+`ComponentCategory`；编辑器不得从本地化文本猜测类别。外部角色可以只支持东尼算法而完全不支持编辑器，
+因此展示创造、身份重随机或原版卡拆解功能前必须调用 `AutoAnthonyEditorApi.Supports(...)`。
+
 ## 读取玩家设置
 
 ```csharp
@@ -29,7 +36,7 @@ if (!settings.Enabled || !settings.AnytimeCardEditing)
     return;
 ```
 
-该接口只读。`Current` 是一次不可变快照，包含全部用户可见选项：总开关、两种数值模式、究极混沌、替换
+该接口只读。`Current` 是一次不可变快照，包含全部十五个用户可见选项：总开关、两种数值模式、究极混沌、替换
 初始牌、保留原版卡池、随机卡图、随时编辑、生成模式提示、内部 ID，以及三种惊喜模式。派生属性
 `AnySurpriseMode` 和 `ActiveSurpriseMode` 可直接读取当前显示模式。
 
@@ -99,7 +106,7 @@ GeneratedCard restored = CardTinkeringApi.DeserializeCard(payload);
 
 ## 重随机单张生成牌的身份
 
-普通组件编辑有意保持卡名和卡图不变。右键重随机身份必须显式使用 `AutoAnthonyEditorApi` v1：
+普通组件编辑有意保持卡名和卡图不变。右键重随机身份必须显式使用 `AutoAnthonyEditorApi` v2：
 
 ```csharp
 AutoAnthonyEditorIdentity identity =
@@ -116,6 +123,11 @@ AutoAnthonyEditorApi.ApplyEditorDefinition(liveCard, rebuilt, identity);
 `ApplyEditorDefinition` 是唯一显式授权更换身份的接口。它允许修改名称和这一张牌的卡图，但仍拒绝改变普通
 费用、蓝星费用、类型、目标、稀有度、角色、关键词或牌壳升级行为。身份和 definition 都随该牌存档。
 直接调用 `ApplyTinkeredDefinition` 仍然拒绝身份变化。
+
+外部 Profile 必须使用带 `profileId` 的重载。角色模组需要显式注册对应的
+`ExternalEditorCapabilities`；普通的 `ExternalComponentCharacterApi.Register` / `RegisterRuntime` 不授予任何
+编辑能力。`RegisterIdentityProvider` 会选择加入生成牌编辑和身份重随机；注册外部原版卡 adapter 会选择加入
+原版卡拆解和自由创建。因此，只支持 AA 生成的第三方角色不需要支持或依赖 Card Tinkering。
 
 ## 触发器与原子组件
 

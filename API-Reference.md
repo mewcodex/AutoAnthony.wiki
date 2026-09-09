@@ -75,7 +75,7 @@ over opcode-wide routes.
 
 Do not set both.
 
-### `CardTinkeringApi` v5
+### `CardTinkeringApi` v6
 
 - `SerializeCard` and `DeserializeCard` round-trip the card, RuntimeSpecs, named localization metadata, and upgrade
   value-slot identities.
@@ -88,6 +88,10 @@ Do not set both.
   contextual dependencies, Power legality, self-movement, cost reduction, and whole-assembly invariants. Optional
   relaxed flags exist only for an editor's intermediate drag/drop state.
 - `Rebuild` accepts only a valid operation list and regenerates localized descriptions and operation upgrades.
+- `GetComponentPrototypes(profileId)` and `GetKeywordPrototypes(profileId)` expose a built-in or external profile's
+  actual palette without collapsing ownership to `GeneratedCharacter`.
+- `CardTinkeringProfileComponentPrototype.Category` is localization-independent component metadata suitable for
+  editor grouping and coloring.
 
 `CardTinkeringEvaluationOptions` defaults to numeric-balanced mode and unresolved X. Set `BalancedValues` to false
 only for an aggressive-mode card. All values use hundredths of one point of ordinary single-target damage.
@@ -131,6 +135,9 @@ generated-card keyword query.
 - `InstallDefinitions` replaces one profile's complete run-scoped definition list.
 - `GetDefinitions` returns the installed immutable list.
 - `ClearDefinitions` removes run-scoped definitions.
+- `TryGetProfileId` resolves the stable owner of a generated card; `TryGetActiveProfile` resolves the profile active
+  for a player.
+- API v4 can construct the registered external fixed-slot host for profile-aware freeform creation.
 
 Character registration freezes when definitions are first installed or read.
 
@@ -145,13 +152,13 @@ Character registration freezes when definitions are first installed or read.
 - `CardNameGenerator.RegisterExternalParts` atomically registers reviewed bilingual name morphology without
   reflecting into the built-in name dictionary.
 
-### `AutoAnthonySettingsApi` v2
+### `AutoAnthonySettingsApi` v4
 
-`Current` returns an immutable `AutoAnthonySettingsSnapshot` containing all thirteen user-facing preferences. It
+`Current` returns an immutable `AutoAnthonySettingsSnapshot` containing all fifteen user-facing preferences. It
 also derives `AnySurpriseMode` and `ActiveSurpriseMode`. The snapshot reports persisted local choices only; use
 `ComponentRunSettingsApi` for effective run generation and multiplayer host settings. The API cannot mutate them.
 
-### `AutoAnthonyEditorApi` v1
+### `AutoAnthonyEditorApi` v2
 
 - `RerollEditorIdentity(card, seed)` deterministically selects a related same-character bilingual name and a
   production-compatible portrait identity without mutating the card.
@@ -159,6 +166,22 @@ also derives `AnySurpriseMode` and `ActiveSurpriseMode`. The snapshot reports pe
   name and art. All non-identity shell fields remain immutable, and the result is stored in saved properties.
 - Ordinary portraits exclude Ancient sources. Ancient portraits are restricted to the card character's native
   Ancient sources. Optional art-mod variants fall back to the stable native source when unavailable.
+- External profiles grant no editor support by default. `RegisterExternalCapabilities` opts into individual
+  `GeneratedCardEditing`, `FreeformCardCreation`, `IdentityReroll`, or `NativeCardDecomposition` features;
+  `Supports` lets consumers hide unsupported UI.
+- `RegisterIdentityProvider` and the profile-aware reroll/apply overloads let the owning character preserve its own
+  names, portrait sources, and Ancient-art rules.
+
+### `AutoAnthonyFreeformCardApi` v2
+
+Profile-aware `CreatePreview`, `CreateForDeck`, and `CreateForCombat` overloads use an external character's registered
+runtime host. External use requires explicit `FreeformCardCreation` capability.
+
+### `AutoAnthonyNativeCardApi` v3
+
+`RegisterExternalAdapter` adds an optional exact native-card decomposition adapter for one Profile. It is not part of
+ordinary external character integration. Built-in and external definitions can then be queried or materialized
+through the same preview path while the adapter remains responsible for copying character-specific instance state.
 
 ## Deliberate boundaries
 

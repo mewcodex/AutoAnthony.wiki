@@ -17,7 +17,7 @@
   `[[token]]` 等占位符直接绑定 RuntimeSpec 数值/文本槽。
 - `ComponentKeywordApi`：注册稳定 ASCII 自定义关键词 ID 和可选的确定性合法性规则，不扩展游戏封闭枚举。
 
-### `CardTinkeringApi` v5
+### `CardTinkeringApi` v6
 
 - `SerializeCard` / `DeserializeCard`：完整往返卡牌、RuntimeSpec、具名本地化元数据和升级数值槽位。
 - `Analyze(card, options)`：一次返回生成器实际使用的整卡预算，以及各 operation 的原子/上下文价值、
@@ -28,6 +28,9 @@
 - `Validate`：检查 X 资源、目标、触发器从属、选牌槽、上下文依赖、能力牌限制、本卡移动、减费和整卡组合规则；
   可通过 options 仅为拖放中间状态放宽完整性检查。
 - `Rebuild`：只接受通过校验的组件列表，并重新生成双语描述和组件升级。
+- `GetComponentPrototypes(profileId)` / `GetKeywordPrototypes(profileId)`：读取内置或外部 Profile 的实际组件与
+  关键词面板，不把 Profile 身份压缩为 `GeneratedCharacter`。
+- `CardTinkeringProfileComponentPrototype.Category`：供编辑器分组和着色的本地化无关组件类别。
 
 `CardTinkeringEvaluationOptions` 默认使用数值平衡模式且不解析 X；只有明确分析激进模式卡牌时才关闭
 `BalancedValues`。价值单位均为普通单体伤害一点的百分之一。
@@ -47,8 +50,10 @@
 - `ComponentRuntimeApi`：注册一个或一组运行时路由，提供 `HasRoute` 和 `RegisteredRoutes` 用于启动审计。
 - `ComponentPresentationApi.RegisterPackage`：原子注册自定义 opcode/variant 的额外 HoverTip。
 - `ComponentKeywordRuntimeApi.RegisterPackage`：把自定义关键词 ID 投影为原版 CardKeyword、语义 tag、提示和升级回调。
-- `ExternalComponentCharacterApi`：注册外部角色，安装、读取或清除本局定义。API v3 的 `RegisterRuntime`
+- `ExternalComponentCharacterApi`：注册外部角色，安装、读取或清除本局定义。API v4 的 `RegisterRuntime`
   可选注册固定卡槽类型、本局活动状态和角色随机卡池，使持续能力和跨卡池事件无需补丁核心私有方法。
+- `TryGetProfileId` 返回生成牌的稳定所属 Profile；`TryGetActiveProfile` 返回玩家当前活动 Profile。API v4
+  还可为带 Profile 的自由创建构造已注册的外部固定卡槽宿主。
 - `IExternalAncientRelicAdapter`：让古老牙齿和尘封魔典支持外部角色，无需本模组写死角色 ID。
 - `ExternalChaosCardModel`：固定随机卡槽位的基类；外部模组只需覆盖 ProfileId、Slot 和 Pool。
 - `ComponentRunSettingsApi`：读取本地设置，或从联机载体统一解析房主的完整生成设置。
@@ -57,18 +62,32 @@
 - `ComponentSurpriseApi`：查询随机卡、已见状态和惊喜模式隐藏状态。
 - `CardNameGenerator.RegisterExternalParts`：原子注册人工审核过的中英文卡名词片，无需反射私有字典。
 
-### `AutoAnthonySettingsApi` v2
+### `AutoAnthonySettingsApi` v4
 
-`Current` 返回不可变的 `AutoAnthonySettingsSnapshot`，覆盖全部 13 个用户可见设置，并派生
+`Current` 返回不可变的 `AutoAnthonySettingsSnapshot`，覆盖全部 15 个用户可见设置，并派生
 `AnySurpriseMode` 和 `ActiveSurpriseMode`。这里读取的是本机持久化选择；本局实际生成设置和联机房主设置
 应使用 `ComponentRunSettingsApi`。该接口不能修改设置。
 
-### `AutoAnthonyEditorApi` v1
+### `AutoAnthonyEditorApi` v2
 
 - `RerollEditorIdentity(card, seed)` 按正式相关性规则确定性地选择同角色双语卡名和卡图身份，不修改卡牌。
 - `ApplyEditorDefinition(card, definition, identity)` 是唯一允许更换单卡名称和卡图的显式入口；其它牌壳字段
   仍不可改变，结果通过 SavedProperty 保存。
 - 普通牌排除先古图；先古牌仅使用所属角色的原版先古来源。可选卡图模组缺失时回退到稳定原版来源。
+- 外部 Profile 默认不获得任何编辑能力。`RegisterExternalCapabilities` 可分别选择加入
+  `GeneratedCardEditing`、`FreeformCardCreation`、`IdentityReroll`、`NativeCardDecomposition`；调用方用
+  `Supports` 隐藏不支持的功能。
+- `RegisterIdentityProvider` 及带 Profile 的重随机/应用重载由角色模组保留自己的名称、卡图与先古图规则。
+
+### `AutoAnthonyFreeformCardApi` v2
+
+带 Profile 的 `CreatePreview`、`CreateForDeck`、`CreateForCombat` 重载会使用外部角色注册的运行期宿主；外部
+调用必须显式选择加入 `FreeformCardCreation`。
+
+### `AutoAnthonyNativeCardApi` v3
+
+`RegisterExternalAdapter` 可为一个 Profile 注册精确原版卡拆解适配器；它不是普通外部角色接入的必选项。之后
+内置与外部定义可通过同一预览流程读取或物化，角色专属实例状态仍由 adapter 复制。
 
 ## 冻结与错误
 

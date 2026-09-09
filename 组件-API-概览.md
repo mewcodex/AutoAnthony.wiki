@@ -36,16 +36,19 @@
 
 ```csharp
 if (ComponentApi.ApiVersion != 3 || ComponentPackageApi.ApiVersion != 3
-    || ComponentRuntimeApi.ApiVersion != 1 || ExternalComponentCharacterApi.ApiVersion != 3)
+    || ComponentRuntimeApi.ApiVersion != 1 || ExternalComponentCharacterApi.ApiVersion != 4)
     throw new NotSupportedException("Unsupported AutoAnthony Component API version.");
 ```
 
 以上只是核心接入路径的最低检查；适配器还应逐一检查自己实际调用的接口。完整矩阵见 [API 更新记录](API-更新记录)。
 `0.3.32` 新增的服务也要求依赖该模组版本，不能只凭早已是 v3 的 `ComponentApi` 判断。
 
-卡牌编辑器还应检查 `CardTinkeringApi.ApiVersion == 5`；读取完整只读设置快照时应检查
-`AutoAnthonySettingsApi.ApiVersion == 2`。需要更换卡牌身份的编辑器还必须检查
-`AutoAnthonyEditorApi.ApiVersion == 1`。
+卡牌编辑器还应检查 `CardTinkeringApi.ApiVersion == 6`；读取完整只读设置快照时应检查
+`AutoAnthonySettingsApi.ApiVersion == 4`。需要更换卡牌身份的编辑器还必须检查
+`AutoAnthonyEditorApi.ApiVersion == 2`。
+
+第三方角色只完成外部角色注册即可支持东尼算法的生成和运行时；Card Tinkering 等编辑功能是相互独立的显式
+选择加入项。角色模组只有在确实支持对应能力时才应注册 `ExternalEditorCapabilities`。
 
 推荐注册顺序：组件包 → 可选卡名词片 → 运行时路由 → 可选提示 → 自定义关键词投影 → 外部角色 → 可选运行期宿主。新一局或读档时调用
 `InstallDefinitions`，本局结束后调用 `ClearDefinitions`。

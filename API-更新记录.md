@@ -3,7 +3,7 @@
 [English](API-Changelog) | [简体中文](API-更新记录)
 
 本页只记录面向模组作者的公开接口变化，不代替玩家可见的模组更新日志。以下文档和版本表已按东尼算法
-`0.3.42`、游戏 `0.111.x` 核对。
+`0.3.70`、游戏 `0.111.x` 核对。
 
 ## 当前版本矩阵
 
@@ -16,24 +16,40 @@
 | `ChaosCardGenerator` | `ComponentLocalizationApi` | 2 | 绑定 RuntimeSpec 槽位的具名本地化模板 |
 | `ChaosCardGenerator` | `ComponentValuationApi` | 1 | 自定义 opcode/variant 估值路由 |
 | `ChaosCardGenerator` | `ComponentKeywordApi` | 1 | 稳定自定义关键词定义和生成规则 |
-| `ChaosCardGenerator` | `CardTinkeringApi` | 5 | 结构化卡牌持久化、估值、校验和重建 |
-| `AutoAnthony` | `ExternalComponentCharacterApi` | 3 | 外部角色身份、定义、运行期宿主和先古遗物桥接 |
+| `ChaosCardGenerator` | `CardTinkeringApi` | 6 | 按 Profile 读取面板、结构化持久化、估值、校验和重建 |
+| `ChaosCardGenerator` | `NativeCardDecompositionApi` | 1 | 只读的人工审核原版卡组件目录 |
+| `AutoAnthony` | `ExternalComponentCharacterApi` | 4 | 外部 Profile 身份、定义、运行期宿主和先古遗物桥接 |
 | `AutoAnthony` | `ComponentPresentationApi` | 2 | 原子注册 HoverTip 路由 |
 | `AutoAnthony` | `ComponentRuntimeApi` | 1 | 结构化 opcode 执行路由 |
 | `AutoAnthony` | `ComponentKeywordRuntimeApi` | 1 | 将自定义关键词投影到卡牌和提示 |
-| `AutoAnthony` | `ComponentRunSettingsApi` | 1 | 本地及房主权威的生成设置 |
+| `AutoAnthony` | `ComponentRunSettingsApi` | 2 | 本地及房主权威的生成设置 |
 | `AutoAnthony` | `ComponentGenerationProgressApi` | 1 | 共用卡池生成进度界面 |
 | `AutoAnthony` | `ComponentTriggerApi` | 1 | 安全分发玩家/卡牌触发器和读取实际 operation 数值 |
 | `AutoAnthony` | `ComponentSurpriseApi` | 1 | 查询随机卡、已知状态和是否应隐藏 |
-| `AutoAnthony` | `AutoAnthonySettingsApi` | 2 | 只读获取全部用户可见设置快照 |
-| `AutoAnthony` | `AutoAnthonyEditorApi` | 1 | 显式重随机并应用单卡名称与卡图身份 |
+| `AutoAnthony` | `AutoAnthonySettingsApi` | 4 | 只读获取全部用户可见设置快照 |
+| `AutoAnthony` | `AutoAnthonyEditorApi` | 2 | 外部编辑能力选择加入与单卡身份边界 |
+| `AutoAnthony` | `AutoAnthonyFreeformCardApi` | 2 | 内置及带 Profile 的生成卡宿主创建 |
+| `AutoAnthony` | `AutoAnthonyNativeCardApi` | 3 | 内置及可选的外部原版卡适配器 |
 
 `0.3.32` 还公开了 `CardNameGenerator.RegisterExternalParts`，用于原子注册经人工拆分的中英文卡名构词数据；
 该入口没有单独的版本常量。
 
-## 当前源码——编辑接口重设计
+## 东尼算法 0.3.70——按 Profile、可选的编辑接入
 
-- `AutoAnthonySettingsApi` v2 以 `Current` 不可变快照替代零散属性，覆盖全部 13 个用户可见设置；历史记录
+- `CardTinkeringApi` v6 按稳定 Profile ID 枚举组件与关键词，并公开不依赖本地化的
+  `ComponentCategory` 元数据。
+- `ExternalComponentCharacterApi` v4 可读取生成牌所属 Profile 和玩家当前活动 Profile。
+- `AutoAnthonyEditorApi` v2 将外部编辑功能全部改为显式 capability；仅注册 AA 角色不会自动支持
+  Card Tinkering。
+- `AutoAnthonyFreeformCardApi` v2 可通过外部 Profile 注册的宿主创建预览、牌组卡和战斗卡，但必须由所属模组
+  选择加入自由创建。
+- `AutoAnthonyNativeCardApi` v3 支持可选的外部原版卡 adapter；注册后该 Profile 才选择加入原版卡拆解与
+  自由创建。
+- 自定义关键词定义可提供中英文显示名；编辑器面板会根据已解析 Profile 的关键词策略报告基础/添加/移除权限。
+
+## 早期编辑接口重设计
+
+- `AutoAnthonySettingsApi` v2 引入 `Current`；v4 将不可变快照扩充为全部 15 个用户可见设置；历史记录
   内部数据和生成临时覆盖仍不公开。
 - `CardTinkeringApi` v5 以 `Analyze`、`AnalyzeAtX` 和聚焦查询替代拆散的 `Evaluate*` 方法。组件结果同时
   包含原子/上下文价值、触发频率、负面定价和资源返还。

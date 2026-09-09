@@ -87,6 +87,26 @@ can be converted safely.
 
 Call `ExternalComponentCharacterApi.ClearDefinitions(profileId)` when the run is discarded or fully cleaned up.
 
+API v4 also exposes `TryGetProfileId(card, out profileId)` and `TryGetActiveProfile(player, out profileId)` so
+consumers can preserve the external profile identity instead of collapsing it to the borrowed balance archetype.
+Profile-aware freeform creation uses the registered fixed-slot runtime host.
+
+## Optional editor integration
+
+The registration above is a complete AutoAnthony-only integration. It deliberately grants no Card Tinkering or
+other editor capability. If the character also wants to support companion editors, opt in feature by feature:
+
+```csharp
+AutoAnthonyEditorApi.RegisterExternalCapabilities(
+    profileId,
+    ExternalEditorCapabilities.GeneratedCardEditing);
+```
+
+`RegisterIdentityProvider` adds generated-card editing plus identity rerolls. An
+`IExternalNativeCardAdapter` registered through `AutoAnthonyNativeCardApi` adds native-card decomposition and
+freeform creation. A character mod that does not register these optional interfaces remains fully supported by
+AutoAnthony generation, upgrades, runtime execution, saves, and multiplayer synchronization.
+
 ## Who owns what?
 
 AutoAnthony provides generation, upgrades, rendering, operation interpretation, and generated Power persistence. The

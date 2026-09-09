@@ -29,4 +29,4 @@ Companion card editors should use the structured [Card Tinkering and Settings AP
 instead of parsing localized descriptions or reflecting private generator methods.
 
 See [API Changelog](API-Changelog) before updating an adapter. Current package API version: `3`. This Wiki is
-verified against AutoAnthony `0.3.42`, targeting STS2 `0.111.x`.
+verified against AutoAnthony `0.3.70`, targeting STS2 `0.111.x`.
