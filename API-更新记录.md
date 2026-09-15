@@ -3,7 +3,7 @@
 [English](API-Changelog) | [简体中文](API-更新记录)
 
 本页只记录面向模组作者的公开接口变化，不代替玩家可见的模组更新日志。以下文档和版本表已按东尼算法
-`0.3.70`、游戏 `0.111.x` 核对。
+`0.3.94`、游戏 `0.111.x` 核对。
 
 ## 当前版本矩阵
 
@@ -26,13 +26,21 @@
 | `AutoAnthony` | `ComponentGenerationProgressApi` | 1 | 共用卡池生成进度界面 |
 | `AutoAnthony` | `ComponentTriggerApi` | 1 | 安全分发玩家/卡牌触发器和读取实际 operation 数值 |
 | `AutoAnthony` | `ComponentSurpriseApi` | 1 | 查询随机卡、已知状态和是否应隐藏 |
-| `AutoAnthony` | `AutoAnthonySettingsApi` | 4 | 只读获取全部用户可见设置快照 |
+| `AutoAnthony` | `AutoAnthonySettingsApi` | 5 | 只读获取全部用户可见设置快照 |
 | `AutoAnthony` | `AutoAnthonyEditorApi` | 2 | 外部编辑能力选择加入与单卡身份边界 |
 | `AutoAnthony` | `AutoAnthonyFreeformCardApi` | 2 | 内置及带 Profile 的生成卡宿主创建 |
 | `AutoAnthony` | `AutoAnthonyNativeCardApi` | 3 | 内置及可选的外部原版卡适配器 |
+| `AutoAnthony` | `AutoAnthonyBalanceAdjustmentApi` | 1 | 实体卡采用平衡调整后卡池定义时的可选通知 |
 
 `0.3.32` 还公开了 `CardNameGenerator.RegisterExternalParts`，用于原子注册经人工拆分的中英文卡名构词数据；
 该入口没有单独的版本常量。
+
+## 东尼算法 0.3.94——平衡性调整接入
+
+- `AutoAnthonySettingsApi` v5 增加“两周（？）一次的平衡性调整”选项；不可变快照现包含全部 16 个玩家可见设置。
+- `AutoAnthonyBalanceAdjustmentApi` v1 允许可选配套模组注册 definition 变化监听器。当未被单独编辑的实体牌
+  采用平衡调整后的卡池定义时触发，配套模组可据此重建组件索引或容量，无需反射。
+- 卡池调整会比较完整结构化定义；被 Card Tinkering 单独改过的牌不会仅因沿用同一卡槽 ID 而被覆盖。
 
 ## 东尼算法 0.3.70——按 Profile、可选的编辑接入
 
@@ -49,7 +57,7 @@
 
 ## 早期编辑接口重设计
 
-- `AutoAnthonySettingsApi` v2 引入 `Current`；v4 将不可变快照扩充为全部 15 个用户可见设置；历史记录
+- `AutoAnthonySettingsApi` v2 引入 `Current`；v4 将不可变快照扩充为 15 个用户可见设置；历史记录
   内部数据和生成临时覆盖仍不公开。
 - `CardTinkeringApi` v5 以 `Analyze`、`AnalyzeAtX` 和聚焦查询替代拆散的 `Evaluate*` 方法。组件结果同时
   包含原子/上下文价值、触发频率、负面定价和资源返还。

@@ -8,7 +8,7 @@ an editor remains responsible for its own UI, persistence, undo behavior, and mu
 The current source API is intentionally breaking; it replaces the temporary v3/v1 editor contracts:
 
 ```csharp
-if (CardTinkeringApi.ApiVersion != 6 || AutoAnthonySettingsApi.ApiVersion != 4
+if (CardTinkeringApi.ApiVersion != 6 || AutoAnthonySettingsApi.ApiVersion != 5
     || AutoAnthonyEditorApi.ApiVersion != 2)
     throw new NotSupportedException("Unsupported AutoAnthony card-editing API.");
 ```
@@ -37,13 +37,17 @@ if (!settings.Enabled || !settings.AnytimeCardEditing)
     return;
 ```
 
-The settings API is read-only. `Current` is one immutable snapshot containing all fifteen user-facing settings:
-the master switch, both numeric modes, Ultimate Chaos, starting-card replacement, original-pool preservation,
-random art, anytime editing, generation-mode tips, internal IDs, and the three Surprise modes. Derived
+The settings API is read-only. `Current` is one immutable snapshot containing all sixteen user-facing settings:
+the master switch, both numeric modes, biweekly balance adjustments, Ultimate Chaos, starting-card replacement,
+original-pool preservation, random art, anytime editing, generation-mode tips, internal IDs, and the three Surprise modes. Derived
 `AnySurpriseMode` and `ActiveSurpriseMode` properties make the mutually exclusive display mode easy to consume.
 
 These are the user's persisted selections. For effective generation settings (including temporary migration
 overrides and the multiplayer host carrier), use `ComponentRunSettingsApi` instead.
+
+If a companion caches per-card metadata derived from operation indexes, register one
+`AutoAnthonyBalanceAdjustmentApi.RegisterDefinitionChangedListener` callback and rebuild that metadata for the
+reported card. AutoAnthony excludes independently edited definitions from pool-wide balance mutations.
 
 ## Inspect value
 

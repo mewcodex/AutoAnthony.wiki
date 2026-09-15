@@ -3,7 +3,7 @@
 [English](API-Changelog) | [简体中文](API-更新记录)
 
 This page records public integration changes. It is not the player-facing mod changelog. The documentation and
-version table below were verified against AutoAnthony `0.3.70` for Slay the Spire 2 `0.111.x`.
+version table below were verified against AutoAnthony `0.3.94` for Slay the Spire 2 `0.111.x`.
 
 ## Current version matrix
 
@@ -27,13 +27,24 @@ numbers.
 | `AutoAnthony` | `ComponentGenerationProgressApi` | 1 | Shared card-pool generation overlay |
 | `AutoAnthony` | `ComponentTriggerApi` | 1 | Safe player/card trigger dispatch and effective operation values |
 | `AutoAnthony` | `ComponentSurpriseApi` | 1 | Generated-card knowledge and concealment queries |
-| `AutoAnthony` | `AutoAnthonySettingsApi` | 4 | Read-only snapshot of all user-facing settings |
+| `AutoAnthony` | `AutoAnthonySettingsApi` | 5 | Read-only snapshot of all user-facing settings |
 | `AutoAnthony` | `AutoAnthonyEditorApi` | 2 | Optional external editor capabilities and per-card identity boundary |
 | `AutoAnthony` | `AutoAnthonyFreeformCardApi` | 2 | Built-in and profile-aware generated-card host creation |
 | `AutoAnthony` | `AutoAnthonyNativeCardApi` | 3 | Built-in and optional external native-card adapters |
+| `AutoAnthony` | `AutoAnthonyBalanceAdjustmentApi` | 1 | Optional notification after a live card adopts a rebalanced pool definition |
 
 `CardNameGenerator.RegisterExternalParts` is also public in `0.3.32`. It atomically registers reviewed Chinese and
 English name morphology for an external source catalog, but does not have a separate version constant.
+
+## AutoAnthony 0.3.94 — balance-adjustment integration
+
+- `AutoAnthonySettingsApi` v5 adds the optional biweekly balance-adjustment preference; its immutable snapshot now
+  contains all sixteen user-facing settings.
+- `AutoAnthonyBalanceAdjustmentApi` v1 lets an optional companion register a definition-change listener. It is
+  called after an unedited live deck card adopts a rebalanced pool definition, allowing the companion to rebuild
+  cached component indexes or capacity without reflection.
+- Pool adjustments compare complete structured definitions. A per-instance definition changed by Card Tinkering is
+  not overwritten merely because it still uses the same generated slot ID.
 
 ## AutoAnthony 0.3.70 — profile-aware optional editing
 
@@ -51,7 +62,7 @@ English name morphology for an external source catalog, but does not have a sepa
 
 ## Earlier editor contract redesign
 
-- `AutoAnthonySettingsApi` v2 introduced `Current`; v4 expands its immutable snapshot to all fifteen
+- `AutoAnthonySettingsApi` v2 introduced `Current`; v4 expanded its immutable snapshot to fifteen
   user-facing settings. Internal history bookkeeping and temporary generation overrides remain private.
 - `CardTinkeringApi` v5 replaces the split `Evaluate*` calls with `Analyze`, `AnalyzeAtX`, and focused queries.
   Component results now include atomic and contextual values, trigger cadence, downside pricing, and resource refund.

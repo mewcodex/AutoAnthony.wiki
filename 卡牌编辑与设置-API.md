@@ -8,7 +8,7 @@
 当前源码接口有意进行不向前兼容的调整，替代临时的 v3/v1 编辑接口：
 
 ```csharp
-if (CardTinkeringApi.ApiVersion != 6 || AutoAnthonySettingsApi.ApiVersion != 4
+if (CardTinkeringApi.ApiVersion != 6 || AutoAnthonySettingsApi.ApiVersion != 5
     || AutoAnthonyEditorApi.ApiVersion != 2)
     throw new NotSupportedException("Unsupported AutoAnthony card-editing API.");
 ```
@@ -36,12 +36,16 @@ if (!settings.Enabled || !settings.AnytimeCardEditing)
     return;
 ```
 
-该接口只读。`Current` 是一次不可变快照，包含全部十五个用户可见选项：总开关、两种数值模式、究极混沌、替换
-初始牌、保留原版卡池、随机卡图、随时编辑、生成模式提示、内部 ID，以及三种惊喜模式。派生属性
+该接口只读。`Current` 是一次不可变快照，包含全部 16 个用户可见选项：总开关、两种数值模式、平衡性调整、
+究极混沌、替换初始牌、保留原版卡池、随机卡图、随时编辑、生成模式提示、内部 ID，以及三种惊喜模式。派生属性
 `AnySurpriseMode` 和 `ActiveSurpriseMode` 可直接读取当前显示模式。
 
 这些字段表示本机玩家保存的选择。生成时的实际设置（包括迁移临时覆盖和联机房主权威设置）仍应读取
 `ComponentRunSettingsApi`。
+
+若配套模组缓存了由 operation 索引派生的单卡元数据，应注册一个
+`AutoAnthonyBalanceAdjustmentApi.RegisterDefinitionChangedListener` 回调，并为回调提供的卡重建这些数据。
+东尼算法不会把卡池级平衡调整覆盖到已被单独编辑的 definition 上。
 
 ## 读取价值
 

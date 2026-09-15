@@ -62,11 +62,17 @@
 - `ComponentSurpriseApi`：查询随机卡、已见状态和惊喜模式隐藏状态。
 - `CardNameGenerator.RegisterExternalParts`：原子注册人工审核过的中英文卡名词片，无需反射私有字典。
 
-### `AutoAnthonySettingsApi` v4
+### `AutoAnthonySettingsApi` v5
 
-`Current` 返回不可变的 `AutoAnthonySettingsSnapshot`，覆盖全部 15 个用户可见设置，并派生
+`Current` 返回不可变的 `AutoAnthonySettingsSnapshot`，覆盖全部 16 个用户可见设置，并派生
 `AnySurpriseMode` 和 `ActiveSurpriseMode`。这里读取的是本机持久化选择；本局实际生成设置和联机房主设置
 应使用 `ComponentRunSettingsApi`。该接口不能修改设置。
+
+### `AutoAnthonyBalanceAdjustmentApi` v1
+
+`RegisterDefinitionChangedListener(listener)` 注册一个随进程存续的可选回调。未被单独编辑的实体牌采用平衡调整后
+的卡池定义时，东尼算法会调用该回调；已有独立 definition 的卡不会被这次卡池同步覆盖。配套模组可用它清理
+旧 operation 列表派生出的组件索引或容量，但不应修改无关卡牌，也不能假设 Card Tinkering 必然安装。
 
 ### `AutoAnthonyEditorApi` v2
 

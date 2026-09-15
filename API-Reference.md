@@ -152,11 +152,18 @@ Character registration freezes when definitions are first installed or read.
 - `CardNameGenerator.RegisterExternalParts` atomically registers reviewed bilingual name morphology without
   reflecting into the built-in name dictionary.
 
-### `AutoAnthonySettingsApi` v4
+### `AutoAnthonySettingsApi` v5
 
-`Current` returns an immutable `AutoAnthonySettingsSnapshot` containing all fifteen user-facing preferences. It
+`Current` returns an immutable `AutoAnthonySettingsSnapshot` containing all sixteen user-facing preferences. It
 also derives `AnySurpriseMode` and `ActiveSurpriseMode`. The snapshot reports persisted local choices only; use
 `ComponentRunSettingsApi` for effective run generation and multiplayer host settings. The API cannot mutate them.
+
+### `AutoAnthonyBalanceAdjustmentApi` v1
+
+`RegisterDefinitionChangedListener(listener)` registers an optional process-lifetime callback. AutoAnthony invokes
+it after a live deck card adopts a balance-adjusted pool definition. Independently edited per-instance definitions
+are excluded from that pool mutation. A companion may use the callback to invalidate metadata derived from the old
+operation list; it must not mutate unrelated cards or assume that Card Tinkering is installed.
 
 ### `AutoAnthonyEditorApi` v2
 
