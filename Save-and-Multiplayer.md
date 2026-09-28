@@ -37,6 +37,14 @@ keyword arrays are read only as migration inputs; do not emit them from new inte
 If a removed card model cannot be restored, use the game's missing-card placeholder rather than mapping the old slot
 to a different card.
 
+## Pending balance adjustments
+
+A pending adjustment is valid run state, not by itself evidence of corruption. In 0.3.102+, restoring a finished
+combat reveals the native transition once the adjustment screen is ready, before awaiting confirmation. Do not make
+an interactive reward hook wait for the caller's post-LoadRun fade-in: that caller is itself awaiting the hook.
+Adjusted reward candidates are refreshed before presentation. Reward filters must remain serializable; do not store
+custom filter delegates in vanilla `CardReward` options.
+
 ## Reconnect checklist
 
 - Compare mod and API versions before starting the lobby.

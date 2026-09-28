@@ -46,6 +46,12 @@ owns the operation completely. Returning `false` continues into AutoAnthony's le
 Handlers must await all game actions they create. Do not open an interactive choice from an enemy-only timing unless
 the owning mechanic has a safe noninteractive path. Do not resolve semantics from localized card text.
 
+## Nested localization templates
+
+Keep SmartFormat expressions intact, including nested expressions, newlines and empty `{}` placeholders. A selector
+such as `GainsBlock` is an identifier, not prose to decorate. Since 0.3.102 the built-in keyword highlighter protects
+the complete balanced expression; native templates should carry any desired styling inside their literal branches.
+
 ## Hover tips
 
 ```csharp

@@ -3,7 +3,7 @@
 [English](API-Changelog) | [简体中文](API-更新记录)
 
 This page records public integration changes. It is not the player-facing mod changelog. The documentation and
-version table below were verified against AutoAnthony `0.3.94` for Slay the Spire 2 `0.111.x`.
+version table below were verified against AutoAnthony `0.3.104` for Slay the Spire 2 `0.111.x`.
 
 ## Current version matrix
 
@@ -35,6 +35,28 @@ numbers.
 
 `CardNameGenerator.RegisterExternalParts` is also public in `0.3.32`. It atomically registers reviewed Chinese and
 English name morphology for an external source catalog, but does not have a separate version constant.
+
+## AutoAnthony 0.3.95–0.3.104 — runtime, valuation, and composition fixes
+
+The versioned API contracts in the table remain unchanged. Adapters do not need to re-register their packages.
+
+- Empty-hand conditions reject linked actions requiring existing hand cards. Draw-pile-empty playability rejects
+  actions requiring existing draw-pile cards, including selection, transformation, Exhaust and autoplay. Actual
+  draw commands remain legal because they can reshuffle. These rules apply during candidate selection and final
+  assembly validation. `CardEffectRules.HasValidEmptyPileConditions` exposes the focused check.
+- Per-Star-gained-this-turn counts now use an expected count of **3**, previously 1.5, in both generic payoffs and
+  legacy hit-count modifiers. Valuation changes affect newly generated cards; saved printed values are not rewritten.
+- Live count prefixes and their dedicated hit modifiers consume a count once, rather than squaring it or collapsing
+  it to one. Draw-based damage growth excludes opening-hand draws. Rolling growth retains its owning trigger.
+- Generated derivative transformations honor their selection count. Generated-card insertion failures remain logged.
+- Balance adjustments refresh already-created reward candidates and avoid persisting reward-filter delegates which
+  vanilla cannot serialize. When restoring a finished combat, the ready confirmation screen reveals the native
+  transition before waiting for input, avoiding a LoadRun/FadeIn wait cycle.
+- Description styling preserves entire nested, multiline SmartFormat expressions, including empty `{}` placeholders.
+  This fixes raw Sovereign Blade templates without replacing native dynamic variables.
+- Generated Basic cards are eligible for the Spiraling Whirlpool enchantment while starting-card replacement is active;
+  native enchantment eligibility restrictions remain in force.
+- Detailed nested-command observation and combat-end timing are opt-in. See [Build and Diagnostics](Build-and-Diagnostics).
 
 ## AutoAnthony 0.3.94 — balance-adjustment integration
 

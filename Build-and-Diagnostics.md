@@ -38,6 +38,19 @@ dotnet run --project .\ChaosCardGenerator\ChaosCardGenerator.csproj -c Release -
 Useful scripts are in `scripts/`. Native valuation reports are generated locally and intentionally excluded from Git;
 the scripts and reviewed structural fixtures remain versioned.
 
+## Opt-in runtime diagnostics (0.3.101+)
+
+Before launching the game, set `AUTOANTHONY_VERBOSE_RUNTIME=1` for per-effect traces and nested-command observation,
+or `AUTOANTHONY_PERF_TRACE=1` for combat-end timing patches. Restart the game after changing either environment
+variable; they are read once. Leave both unset for normal play. Ordinary errors and warnings remain enabled, as do
+gameplay safety guards. Diagnostic observation does not cancel a slow game command or impose a gameplay timeout.
+
+The nested-description regression can run without launching the game:
+
+```powershell
+pwsh -NoProfile -File .\scripts\Test-DescriptionTokenProtection.ps1
+```
+
 ## Common integration failures
 
 | Symptom | Check |
