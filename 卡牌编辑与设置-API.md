@@ -90,6 +90,9 @@ GeneratedCard rebuilt = CardTinkeringApi.Rebuild(card, proposed, proposedUpgrade
 数值减费和上下文依赖。仅在拖放中间状态可传 `CardTinkeringValidationOptions`，临时允许空触发器、孤立选牌器
 或暂缺选牌器；保存/提交时必须使用默认严格校验。
 
+即使缺少旧式引用元数据，`CardTargetSlot` 也是显式绑定：`thisCard` 指来源牌，其他具名槽必须对应选牌器。
+内部自带选择流程的组件（例如选择生成的候选牌）无需第二个外部选牌器。不要从描述推断这些关系。
+
 `Rebuild` 会保留卡牌壳本身的升级，把传入的组件升级应用到新列表，并从结构化本地化重新渲染中英文描述。
 输入卡牌本身不会被修改。
 

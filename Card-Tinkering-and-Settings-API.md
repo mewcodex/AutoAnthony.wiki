@@ -95,6 +95,10 @@ component dependencies. During drag/drop only, pass `CardTinkeringValidationOpti
 orphan selectors, or temporarily missing selectors; the default remains strict for save/commit.
 Do not repair an invalid result at runtime; keep the original card or ask the user to change the composition.
 
+`CardTargetSlot` is an explicit binding even when legacy reference metadata is absent: `thisCard` denotes the source
+card, while another named slot must resolve to its selector. Components owning their own selection (for example,
+choosing a generated candidate) do not need a second external selector. Do not infer these relationships from prose.
+
 `Rebuild` retains shell-level upgrade effects, applies the supplied operation upgrades, and renders Chinese and
 English descriptions from structured localization. It does not mutate the input card.
 

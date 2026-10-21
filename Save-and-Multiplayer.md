@@ -18,6 +18,23 @@ list, including card data, runtime specs, upgrades, bilingual names/descriptions
 stable hash of that ID, so delayed and continuous effects resolve against the correct external definition after a
 reload or reconnect.
 
+## Built-in lobby preparation (0.3.146+)
+
+The host prepares all built-in pools in the character-selection lobby. Clients do not independently generate a
+second set of pools. The host sends a bootstrap followed by reliable snapshot chunks; the receiver checks size,
+payload integrity, and the installed gameplay fingerprint before acknowledging readiness. Vanilla run startup waits
+for every participant's installation acknowledgement. Host-owned generation settings travel with the preparation.
+
+Handlers are registered when the lobby is constructed, and the bootstrap is sent again immediately before snapshot
+chunks. A transfer can be attempted at most three times, with retries at 10-second intervals while peers are missing.
+The host's acknowledgement wait is limited to 90 seconds after generation; failure cancels preparation and restores
+the lobby rather than silently entering an original-card run. Clients show synchronization progress while receiving.
+This timeout belongs only to lobby preparation, not to combat commands.
+
+This built-in transport does not register or invent a third-party character's catalog. External profile owners must
+still install compatible packages on every peer and synchronize their own complete definitions through their
+integration. See [External Character Integration](External-Character-Integration).
+
 ## Version migration
 
 Schema 10 is the current structured snapshot format. Live runs from schema 5-9 migrate card-by-card. Schema 1-4
@@ -44,6 +61,9 @@ combat reveals the native transition once the adjustment screen is ready, before
 an interactive reward hook wait for the caller's post-LoadRun fade-in: that caller is itself awaiting the hook.
 Adjusted reward candidates are refreshed before presentation. Reward filters must remain serializable; do not store
 custom filter delegates in vanilla `CardReward` options.
+
+In the current multiplayer path, the first reward hook on each device presents the shared pending adjustment; it
+does not wait for the local player to be first in the reward iteration. A shared plan is applied only once.
 
 ## Reconnect checklist
 

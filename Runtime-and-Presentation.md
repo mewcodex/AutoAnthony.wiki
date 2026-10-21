@@ -46,6 +46,21 @@ owns the operation completely. Returning `false` continues into AutoAnthony's le
 Handlers must await all game actions they create. Do not open an interactive choice from an enemy-only timing unless
 the owning mechanic has a safe noninteractive path. Do not resolve semantics from localized card text.
 
+## Counts, X expressions, and card caches
+
+`Amount` is already resolved for the active X/dependency context. Do not multiply it by the same count again in a
+custom handler. A count prefix and its dedicated damage modifier must consume one count, not produce quadratic growth.
+
+`OperationLocalizedText.ScaledSummonX` uses `[[amount:scaled_x]]`: the fixed `amount` slot is a coefficient and the
+`hits` slot carries the X source and offset. For example, coefficient 3 and `hits = X+2` render as **3X+6**; a fixed
+`hits` value renders the ordinary product. This is a supported structured format, not a general expression parser.
+Bind upgrade effects to these RuntimeSpec slots so unified X upgrades also update the offset correctly.
+
+Since 0.3.147, a canonical generated card becoming mutable invalidates its initial base Star-cost cache. This does
+not clear temporary discounts or reset mutable combat copies. Definition replacement/deserialization must continue
+to rebuild the card's cached dynamic variables through the existing application lifecycle, rather than merely
+changing description text.
+
 ## Nested localization templates
 
 Keep SmartFormat expressions intact, including nested expressions, newlines and empty `{}` placeholders. A selector

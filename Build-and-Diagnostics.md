@@ -38,12 +38,33 @@ dotnet run --project .\ChaosCardGenerator\ChaosCardGenerator.csproj -c Release -
 Useful scripts are in `scripts/`. Native valuation reports are generated locally and intentionally excluded from Git;
 the scripts and reviewed structural fixtures remain versioned.
 
+## Focused regression tests
+
+After building, keep `STS2_GAME_DIR` set and run the relevant tests from the repository root:
+
+```powershell
+dotnet run --project tests/GeneratedStarCostRegression -c Release
+dotnet run --project tests/MultiplayerPreparationRegression -c Release
+dotnet run --project tests/CounterModifierRegression -c Release
+dotnet run --project tests/TransformationPoolRegression -c Release
+dotnet run --project tests/ModifierAndAutoplayAudit -c Release -- --regression
+dotnet run --project tests/StartingRepairRegression -c Release
+dotnet run --project tests/UnifiedXUpgrade -c Release
+```
+
+Runtime regressions reference the freshly built mod and game assemblies. They cover isolated code paths without
+starting a real multiplayer session; passing them is not a substitute for a host/client playtest. Generator audits
+and occurrence probes are authoring tools, not additional normal-play polling.
+
 ## Opt-in runtime diagnostics (0.3.101+)
 
 Before launching the game, set `AUTOANTHONY_VERBOSE_RUNTIME=1` for per-effect traces and nested-command observation,
 or `AUTOANTHONY_PERF_TRACE=1` for combat-end timing patches. Restart the game after changing either environment
 variable; they are read once. Leave both unset for normal play. Ordinary errors and warnings remain enabled, as do
 gameplay safety guards. Diagnostic observation does not cancel a slow game command or impose a gameplay timeout.
+
+The bounded lobby preparation/retry timeout documented in [Save and Multiplayer](Save-and-Multiplayer) is a separate
+startup protocol safeguard; it is not a timeout for card execution.
 
 The nested-description regression can run without launching the game:
 

@@ -3,7 +3,7 @@
 [English](API-Changelog) | [简体中文](API-更新记录)
 
 This page records public integration changes. It is not the player-facing mod changelog. The documentation and
-version table below were verified against AutoAnthony `0.3.104` for Slay the Spire 2 `0.111.x`.
+version table below were verified against AutoAnthony `0.3.147` for Slay the Spire 2 `0.111.x`.
 
 ## Current version matrix
 
@@ -35,6 +35,34 @@ numbers.
 
 `CardNameGenerator.RegisterExternalParts` is also public in `0.3.32`. It atomically registers reviewed Chinese and
 English name morphology for an external source catalog, but does not have a separate version constant.
+
+## AutoAnthony 0.3.105–0.3.147 — generation fitting and lifecycle safeguards
+
+The public API versions above and snapshot schema 10 remain unchanged. These are implementation and behavior
+updates, not a new registration contract.
+
+- Multiplayer startup generates the built-in pools once on the host and transfers the exact snapshot in bounded,
+  reliable chunks. Clients install it and acknowledge its gameplay fingerprint before the vanilla run starts.
+  Version 0.3.146 registers receivers at lobby construction, repeats the bootstrap before snapshot transfers,
+  and adds bounded retry/cancellation. See [Save and Multiplayer](Save-and-Multiplayer).
+- Version 0.3.147 invalidates the generated card's initial base Star-cost cache when a canonical model becomes a
+  mutable card. Upgrades, temporary discounts, and mutable combat copies retain their normal native behavior.
+- Unified X upgrades cover all eligible X payoffs together while excluding costs and negative values. The structured
+  `[[amount:scaled_x]]` format handles coefficient/offset expressions such as 3(X+2) = 3X+6; see
+  [Runtime and Presentation](Runtime-and-Presentation).
+- Dedicated damage-growth modifiers and their count prefixes apply a count once. Valuation and discrete fitting
+  account for the full repeat count instead of flattening high-count payoffs. Printed values remain subject to
+  whole-card budgets; an expensive component can legitimately retain a small coefficient.
+- Named card-target bindings are checked even without legacy reference metadata. Internally owned selections do not
+  require a second selector. Editor integrations should continue to use strict `Validate` before committing.
+- Starting-pool repair spreads bounded attempts across fresh shells. Component-frequency feedback uses cached
+  native occurrence targets, and defensive allocation, contextual Exhaust combinations, and Ancient pool uniqueness
+  have received further tuning. These changes affect new generation, not already saved card definitions.
+- The default transformation pool respects generated/original pool inclusion even when the source is a retained
+  native starter. Explicit transformation choices and third-party pools are not replaced indiscriminately.
+- Multiplayer balance-adjustment presentation no longer depends on the local player reaching a particular reward
+  hook first. Delayed self-cost changes resolve the live combat card rather than a trigger proxy.
+- New focused generator/runtime regressions are included under `tests/`; see [Build and Diagnostics](Build-and-Diagnostics).
 
 ## AutoAnthony 0.3.95–0.3.104 — runtime, valuation, and composition fixes
 
