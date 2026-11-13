@@ -4,6 +4,18 @@
 
 ## Generator namespace: `ChaosCardGenerator`
 
+### v113 data additions
+
+`GeneratedCharacter.Fool` is appended after Colorless. `GeneratedCardName` has an optional fourth positional
+member, `MelodyTags`; consumers which construct/deconstruct it must recompile. Use `FoolMelodyNames.ApplyNameTags`
+to normalize typed melody provenance, `FoolMelodySubset.WithMask` for nonempty semantic subsets, and
+`FoolComponentRules.HasValidShootAssembly` for the focused arrow restriction. See [v113 and Fool](v113-and-Fool).
+
+`DerivativeSlotCatalog.RestoreSourceCountLocalization(operation, localized, spec)` is a presentation migration
+helper for the two originally implicit one-card Transform producers. It does not change RuntimeSpec values or
+gameplay. The built-in snapshot loader uses it before derivative binding. New custom components should provide
+explicit named numeric slots and localizations from the start instead of relying on this built-in compatibility path.
+
 ### `ComponentProfileRequest`
 
 Identifies one generation profile with `ProfileId`, balance `Character`, and `UnlockComponentRoles`. Use stable ASCII
@@ -167,7 +179,7 @@ operation list; it must not mutate unrelated cards or assume that Card Tinkering
 
 ### `AutoAnthonyEditorApi` v2
 
-- `RerollEditorIdentity(card, seed)` deterministically selects a related same-character bilingual name and a
+- `RerollEditorIdentity(card, seed)` deterministically selects a related bilingual name from the profile's name catalog and a
   production-compatible portrait identity without mutating the card.
 - `ApplyEditorDefinition(card, definition, identity)` is the explicit boundary that may change one generated card's
   name and art. All non-identity shell fields remain immutable, and the result is stored in saved properties.

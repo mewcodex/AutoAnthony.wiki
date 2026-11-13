@@ -4,7 +4,7 @@
 
 ## Requirements
 
-- Slay the Spire 2 `0.111.x`
+- Slay the Spire 2 `0.113.x`
 - .NET 10 SDK
 - Python 3
 - PowerShell
@@ -55,6 +55,16 @@ dotnet run --project tests/UnifiedXUpgrade -c Release
 Runtime regressions reference the freshly built mod and game assemblies. They cover isolated code paths without
 starting a real multiplayer session; passing them is not a substitute for a host/client playtest. Generator audits
 and occurrence probes are authoring tools, not additional normal-play polling.
+
+For v113 and Fool, `dotnet run --project tests/FoolComponentRegression -c Release` checks the reviewed native
+recipes, arrow/name/slot constraints, self-discount budgets and cold producer-localization recovery. Compile the
+external consumer with `dotnet build ApiContractSmoke -c Release -p:Sts2GameDir="C:/path/to/Slay the Spire 2"`.
+It includes the public v113 helpers and the four-member `GeneratedCardName` record used by the examples.
+
+`tests/NativeCardVersionRegression`, `tests/FoolCombatRegression` and `tests/RunLoadRegression` are optional
+in-engine test plugins. Use only a disposable game copy and the custom isolated profile described in their READMEs;
+never install them into a player's normal game. Run/load testing also verifies that a cold Continue does not
+regenerate a complete same-version snapshot. Do not include test DLLs/manifests in a release package.
 
 ## Opt-in runtime diagnostics (0.3.101+)
 

@@ -99,3 +99,16 @@ gameplay and balance still belong to a structured operation with runtime and val
 
 Runtime, presentation, and keyword package registration preflights the whole route set before committing it. Prefer
 the package APIs so one duplicate route cannot leave a partially registered integration.
+
+## v113 presentation and value contracts
+
+For ordinary Energy decreases, render a quantity of Energy icons, for example `{energyPrefix:energyIcons(2)}`.
+Use a numeric cost plus an icon when naming a cost filter or final cost. Do not append another word “cost/Energy”
+to the icon quantity. A generic dynamic numeric field must pass its numeric preview value to `energyIcons`, not
+the DynamicVar object; the built-in formatter handles this distinction.
+
+Use full-card `CardTinkeringApi.Analyze` / `EvaluateBudget` for self-cost reductions. All self-discounts share one
+cap at fixed base Energy after their trigger cadence is applied. They are future savings, not immediate Energy
+refunds. The current rate is 700 value units per future Energy saved: reducing a 2-Energy card by 2 twice has
+at most 1,400 value, and component traces divide that cap proportionally. Standalone atomic value cannot apply
+this shell-aware cap. See [v113 and Fool](v113-and-Fool) for typed melody and arrow rules.

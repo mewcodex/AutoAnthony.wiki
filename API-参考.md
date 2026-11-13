@@ -4,6 +4,17 @@
 
 ## `ChaosCardGenerator` 命名空间
 
+### 113版数据补充
+
+`GeneratedCharacter.Fool` 追加在 Colorless 后。`GeneratedCardName` 增加第四个可选位置参数 `MelodyTags`，
+直接构造或解构该记录的旧二进制须重新编译。`FoolMelodyNames.ApplyNameTags` 同步结构化旋律来源，
+`FoolMelodySubset.WithMask` 选择非空子集，`FoolComponentRules.HasValidShootAssembly` 检查射击组合。
+完整示例见 [113版与愚者](113版与愚者)。
+
+`DerivativeSlotCatalog.RestoreSourceCountLocalization(operation, localized, spec)` 是为两类原本隐含一张的变化
+效果恢复数量模板的显示迁移工具，不改变 RuntimeSpec 数值或玩法。内置快照在绑定衍生物前使用它；新自定义组件
+应直接提供明确的数值槽和具名本地化，不依赖这条内置兼容路径。
+
 - `ComponentProfileRequest`：用 ProfileId、平衡 Character 和 UnlockComponentRoles 标识一套生成配置。
 - `ComponentGenerationProfile`：包含卡牌壳、组件、名称目录、出率策略工厂、数值策略和原版/自定义关键词权限策略。
 - `ComponentPackageApi.Register`：先完整预检，再原子注册 profile、具名本地化、关键词定义与升级、唯一性和自定义估值。

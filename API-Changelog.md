@@ -3,7 +3,7 @@
 [English](API-Changelog) | [简体中文](API-更新记录)
 
 This page records public integration changes. It is not the player-facing mod changelog. The documentation and
-version table below were verified against AutoAnthony `0.3.147` for Slay the Spire 2 `0.111.x`.
+version table below were verified against AutoAnthony `0.3.165` for Slay the Spire 2 `0.113.x`.
 
 ## Current version matrix
 
@@ -35,6 +35,37 @@ numbers.
 
 `CardNameGenerator.RegisterExternalParts` is also public in `0.3.32`. It atomically registers reviewed Chinese and
 English name morphology for an external source catalog, but does not have a separate version constant.
+
+## AutoAnthony 0.3.148–0.3.165 — v113 migration and Fool
+
+Verified for STS2 `0.113.x`. The API version matrix and snapshot schema 10 are unchanged; game-version and
+public-record changes still require integration authors to rebuild against the current assemblies.
+
+- `GeneratedCharacter.Fool` is appended after Colorless, preserving older enum values. Built-in generation now
+  has seven catalogs: six characters and Colorless. The seven generated pools contain 606 cards with the current
+  native rarity counts. Do not hardcode the pre-Fool pool count.
+- The native catalog has 659 records from 651 classes, 517 component contracts and seven keywords. All 566
+  reviewed character/Colorless recipes support exact base and upgraded materialization; 93 special lifecycle
+  records remain reference-only. All 84 Fool pool cards are included.
+- `GeneratedCardName` gains optional `MelodyTags`. This changes its constructor/deconstructor binary signatures:
+  callers which construct or deconstruct the record must recompile, even though a three-argument source call
+  remains valid. Do not infer melody tags from translated card names.
+- Fool's Shoot modifier, seven nonempty melody subsets, Aim/Stretch/Impaled and permanent growth use structured
+  contracts. The standard restricted-reward and anchor rules still apply. See [v113 and Fool](v113-and-Fool).
+- Built-in Ultimate Chaos names use all character and Colorless catalogs; external profiles keep their registered
+  naming authority. Ancient component priors share the Rare vocabulary while keeping Ancient budgets and art.
+- Self-cost reductions use the same capped contextual value in generation, upgrades and editor analysis. Their
+  combined expected savings cannot exceed fixed base Energy; immediate refunds and Star costs are separate.
+- Native multi-hit bindings track `HitCount`/`CalculatedHits` where appropriate, preserving unrelated `Repeat`
+  variables. Explicit `NativeBindings` may have zero numeric upgrade delta, such as Speedster's Innate upgrade.
+- v113 upgrade/downgrade and external-keyword lifecycles rebuild per-instance state. Combat selections discard
+  stale asynchronous results when their owning combat ends. Native/editor definition reads remain optional.
+- Cold Continue restores explicit counts for formerly implicit one-card transforms without generating pools to
+  warm a text registry. Reused native localization IDs are checked against saved opcode/variant; an old native
+  effect does not borrow the reworked source's description. Saved retired components retain execution support.
+- Normal generation calibration, current native data and focused regressions are included in the source release.
+  Eight isolated start/save/continue cases checked all seven pools; the final cold Continue kept 606 cards with
+  zero regeneration. This does not replace a two-computer multiplayer test.
 
 ## AutoAnthony 0.3.105–0.3.147 — generation fitting and lifecycle safeguards
 

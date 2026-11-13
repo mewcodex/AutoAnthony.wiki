@@ -39,7 +39,7 @@ if (!settings.Enabled || !settings.AnytimeCardEditing)
 
 The settings API is read-only. `Current` is one immutable snapshot containing all sixteen user-facing settings:
 the master switch, both numeric modes, biweekly balance adjustments, Ultimate Chaos, starting-card replacement,
-original-pool preservation, random art, anytime editing, generation-mode tips, internal IDs, and the three Surprise modes. Derived
+original-pool preservation, generated-pool inclusion (`AddGeneratedCards`), native-description decomposition (`DecomposeOriginalCards`), random art, anytime editing, generation-mode tips, internal IDs, and the three Surprise modes. Derived
 `AnySurpriseMode` and `ActiveSurpriseMode` properties make the mutually exclusive display mode easy to consume.
 
 These are the user's persisted selections. For effective generation settings (including temporary migration
@@ -132,7 +132,7 @@ AutoAnthonyEditorApi.ApplyEditorDefinition(liveCard, rebuilt, identity);
 ```
 
 `RerollEditorIdentity` does not mutate the card. For a fixed card and seed it deterministically selects a related
-same-character bilingual name and a related portrait using the production component/cost/type/color ranking. It
+bilingual name from the profile's name catalog and a related portrait using the production component/cost/type/color ranking. It
 preserves the Strike and Form naming rules. Ordinary cards exclude Ancient art; Ancient cards use only their own
 character's Ancient sources. Random Card Art variants are retained by source and variant ID, with the native source
 as a safe fallback when that cosmetic provider is absent on a save-loading or multiplayer machine.

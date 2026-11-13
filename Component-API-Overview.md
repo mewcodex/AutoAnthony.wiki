@@ -14,7 +14,7 @@ Component API v3 separates the responsibilities that were previously coupled ins
 | Character host | `ExternalComponentCharacterApi`, `ExternalChaosCardModel` | Connects fixed card models to run-scoped generated definitions |
 | Host services | `ComponentRunSettingsApi`, `ComponentGenerationProgressApi`, `ComponentTriggerApi`, `ComponentSurpriseApi` | Reuses settings, progress, trigger, and concealment behavior without reflection |
 | Card editing | `CardTinkeringApi`, `AutoAnthonySettingsApi`, `AutoAnthonyEditorApi` | Evaluates/rebuilds structured cards, reads opt-in settings, and explicitly rerolls one card's identity |
-| Naming | `CardNameGenerator.RegisterExternalParts` | Registers reviewed same-character bilingual name morphology |
+| Naming | `CardNameGenerator.RegisterExternalParts` | Registers reviewed bilingual name morphology; the Profile supplies its corpus |
 
 ## Design rules
 
@@ -47,7 +47,7 @@ the complete [API Changelog](API-Changelog) version matrix. The services introdu
 mod version even though the top-level `ComponentApi` was already v3.
 
 Card editors should additionally require `CardTinkeringApi.ApiVersion == 6`; integrations reading the immutable
-settings snapshot should require `AutoAnthonySettingsApi.ApiVersion == 4`. Identity-changing editors must also
+settings snapshot should require `AutoAnthonySettingsApi.ApiVersion == 5`. Identity-changing editors must also
 require `AutoAnthonyEditorApi.ApiVersion == 2`.
 
 External character registration is sufficient for AutoAnthony generation and runtime support. Editor integration is

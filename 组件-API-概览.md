@@ -44,7 +44,7 @@ if (ComponentApi.ApiVersion != 3 || ComponentPackageApi.ApiVersion != 3
 `0.3.32` 新增的服务也要求依赖该模组版本，不能只凭早已是 v3 的 `ComponentApi` 判断。
 
 卡牌编辑器还应检查 `CardTinkeringApi.ApiVersion == 6`；读取完整只读设置快照时应检查
-`AutoAnthonySettingsApi.ApiVersion == 4`。需要更换卡牌身份的编辑器还必须检查
+`AutoAnthonySettingsApi.ApiVersion == 5`。需要更换卡牌身份的编辑器还必须检查
 `AutoAnthonyEditorApi.ApiVersion == 2`。
 
 第三方角色只完成外部角色注册即可支持东尼算法的生成和运行时；Card Tinkering 等编辑功能是相互独立的显式

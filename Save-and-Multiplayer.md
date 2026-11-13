@@ -72,3 +72,13 @@ does not wait for the local player to be first in the reward iteration. A shared
 - Verify definition count, slot order, stable signatures, and profile ID before entering combat.
 - Install the synchronized definitions exactly once per run state.
 - Clear run-scoped definitions only after the run is actually abandoned or completed.
+
+## Cold Continue and reworked native components (0.3.165)
+
+A complete compatible snapshot restores all definitions without generating pools to rebuild presentation caches.
+Counts promoted from an implicit one-card Transform are restored as named slots before derivative text binding.
+A current native localization ID is reused only when its opcode/variant matches the saved contract; old effects
+retain their old prose and execution. A version change by itself is not a reason to reroll a readable card.
+
+Persist complete definitions and names, including `GeneratedCardName.MelodyTags`; displayed names are not a source
+of gameplay tags. New generation can change after balance updates, while already saved values remain authoritative.
