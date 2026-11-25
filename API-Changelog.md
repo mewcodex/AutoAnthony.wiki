@@ -3,7 +3,7 @@
 [English](API-Changelog) | [简体中文](API-更新记录)
 
 This page records public integration changes. It is not the player-facing mod changelog. The documentation and
-version table below were verified against AutoAnthony `0.3.165` for Slay the Spire 2 `0.113.x`.
+version table below were verified against AutoAnthony `0.3.170` for Slay the Spire 2 `0.114.x`.
 
 ## Current version matrix
 
@@ -35,6 +35,18 @@ numbers.
 
 `CardNameGenerator.RegisterExternalParts` is also public in `0.3.32`. It atomically registers reviewed Chinese and
 English name morphology for an external source catalog, but does not have a separate version constant.
+
+## AutoAnthony 0.3.166–0.3.170 — v114 migration
+
+Verified against STS2 `0.114.x`. Public API versions and snapshot schema 10 remain unchanged; rebuild consumers against the current game assembly.
+
+- 660 native records, 515 component contracts, 567 executable recipes, and all 85 non-multiplayer Fool source cards.
+- Added composable first-Ki, random-hand-upgrade, hand-to-The-Shot transformation, Sadness-to-source-copy, and Dislodge-all operations.
+- Updated native values and upgrade bindings, including explicit Harmonic Shield/Vitriol slot associations.
+- Preserved the six retired v113 Fool operation templates when reading existing run/history snapshots.
+- Shoot tags are derived from actual Arrow operations; stale source tags do not mark unrelated cards as Shoot.
+
+See [v114 migration](v114-Migration) for contracts and deployment notes.
 
 ## AutoAnthony 0.3.148–0.3.165 — v113 migration and Fool
 

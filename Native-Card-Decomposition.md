@@ -2,16 +2,16 @@
 
 [English](Native-Card-Decomposition) | [简体中文](原版卡牌拆解)
 
-`NativeCardDecompositionApi` is an opt-in, read-only catalog for tools that want to inspect or edit original v113
+`NativeCardDecompositionApi` is an opt-in, read-only catalog for tools that want to inspect or edit original v114
 cards without replacing the native card pools. Reading the catalog never mutates a run.
 
 ## Coverage
 
-- 659 records from 651 non-multiplayer native card classes.
+- 660 records from 652 non-multiplayer native card classes.
 - All six character pools and both Colorless rarities.
 - Event, Status, Curse, Quest, Token/derivative, Fasten, and DeprecatedCard entries.
 - Mad Science is represented by nine explicit type/rider variants.
-- 517 component contracts and all seven native card keywords.
+- 515 component contracts and all seven native card keywords.
 
 Every record is permanently marked `ReferenceOnly=true` and `GenerationEligible=false`.
 
@@ -39,7 +39,7 @@ if (!NativeCardDecompositionApi.TryCreateDefinition(recipe.CatalogId,
 }
 ```
 
-All 566 reviewed character/Colorless recipes have executable base definitions and exact native upgrade actions.
+All 567 reviewed character/Colorless recipes have executable base definitions and exact native upgrade actions.
 The 93 special lifecycle records remain structured and read-only until their Event/Quest/Status/Curse/Token
 adapters exist; the API never substitutes an approximate effect.
 

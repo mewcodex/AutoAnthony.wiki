@@ -10,6 +10,7 @@
 - [Save and Multiplayer](Save-and-Multiplayer)
 - [API Reference](API-Reference)
 - [API Changelog](API-Changelog)
+- [v114 migration](v114-Migration)
 - [v113 and Fool](v113-and-Fool)
 - [Build and Diagnostics](Build-and-Diagnostics)
 
@@ -25,5 +26,6 @@
 - [存档与联机](存档与联机)
 - [API 参考](API-参考)
 - [API 更新记录](API-更新记录)
+- [114版适配](114版适配)
 - [113版与愚者](113版与愚者)
 - [构建与诊断](构建与诊断)

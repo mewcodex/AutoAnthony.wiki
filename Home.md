@@ -7,6 +7,7 @@ player-facing setup and Component API v3 for custom-character authors.
 
 ## Players
 
+- [v114 migration](v114-Migration)
 - [Installation and build](Build-and-Diagnostics)
 - [Save and multiplayer behavior](Save-and-Multiplayer)
 - [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3786611028)
@@ -29,7 +30,7 @@ Companion card editors should use the structured [Card Tinkering and Settings AP
 instead of parsing localized descriptions or reflecting private generator methods.
 
 See [API Changelog](API-Changelog) before updating an adapter. Current package API version: `3`. This Wiki is
-verified against AutoAnthony `0.3.165`, targeting STS2 `0.113.x`.
+verified against AutoAnthony `0.3.170`, targeting STS2 `0.114.x`.
 
 Upgrading from the pre-Fool game version? Read [v113 and Fool integration](v113-and-Fool) for rebuild requirements,
 typed name/tag metadata, current native catalog coverage, and save compatibility.

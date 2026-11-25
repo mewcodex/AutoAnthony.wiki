@@ -4,7 +4,7 @@
 
 ## Requirements
 
-- Slay the Spire 2 `0.113.x`
+- Slay the Spire 2 `0.114.x`
 - .NET 10 SDK
 - Python 3
 - PowerShell
