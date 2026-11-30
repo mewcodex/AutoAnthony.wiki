@@ -58,7 +58,8 @@
 
 ## `AutoAnthony` 命名空间
 
-- `ComponentRuntimeApi`：注册一个或一组运行时路由，提供 `HasRoute` 和 `RegisteredRoutes` 用于启动审计。
+- `ComponentRuntimeApi` v2 注册单个运行时路由或整包路由。`HasRoute`、`RegisteredRoutes` 和
+  `RegisteredPackages` 可在注册锁定前查询。`ComponentRuntimeContext.TryGetValue` 按槽位 ID 读取结算数值。
 - `ComponentPresentationApi.RegisterPackage`：原子注册自定义 opcode/variant 的额外 HoverTip。
 - `ComponentKeywordRuntimeApi.RegisterPackage`：把自定义关键词 ID 投影为原版 CardKeyword、语义 tag、提示和升级回调。
 - `ExternalComponentCharacterApi`：注册外部角色，安装、读取或清除本局定义。API v4 的 `RegisterRuntime`

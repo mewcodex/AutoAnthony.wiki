@@ -29,8 +29,13 @@ sealed class EnterCalmHandler : IComponentRuntimeHandler
 }
 ```
 
-`WatcherActions` above represents the owning mod's normal game-action implementation. A handler returning `true`
-owns the operation completely. Returning `false` continues into AutoAnthony's legacy compatibility dispatcher.
+`WatcherActions` above represents the owning mod's normal game-action implementation. An exact opcode/variant
+registration takes priority over an opcode-wide registration (empty variant). Returning `true` completes the
+operation. Returning `false` proceeds to the built-in compatibility dispatcher. It does not call another registered
+handler for the same operation.
+
+`HasRoute`, `RegisteredRoutes`, and `RegisteredPackages` can be queried during startup without sealing registration.
+The first operation that reaches the extension dispatcher seals its route table, even when no handler matches.
 
 ## Runtime context
 
@@ -38,10 +43,21 @@ owns the operation completely. Returning `false` continues into AutoAnthony's le
 
 - `Card`, `OperationIndex`, `Operation`, and validated `RuntimeSpec`
 - resolved `Amount`, including supported X/dependency scaling
+- `TryGetValue(slotId, out value)` for a named numeric slot after applying upgrades, live card values, or the captured
+  X. This works for secondary values such as a hit count. It returns `false` for an absent slot.
 - `Target`, `CardPlay`, `ChoiceContext`, `IsTriggered`, `EventCard`, and `EventAmount`
 - read-only named `CardSlots`
 - `RecordDamageDealt`, `ReplaceDrawnCards`, and `SetCardSlot` for sibling-operation state
 - `RequestEndTurn()` for the same deferred, play-phase-safe end-turn path used by built-in effects
+
+```csharp
+int count = context.TryGetValue("count", out var resolvedCount) ? resolvedCount : 1;
+```
+
+Use `Amount` for the primary payoff when it should include an operation dependency. Use `TryGetValue` to read the
+slot itself, before dependency scaling and temporary damage/block modifiers. A present slot can legitimately be zero.
+`ReplaceDrawnCards` records an independent copy of the actual draw result for later clauses in the same play.
+The built-in Skill condition succeeds when that result contains at least one Skill.
 
 Handlers must await all game actions they create. Do not open an interactive choice from an enemy-only timing unless
 the owning mechanic has a safe noninteractive path. Do not resolve semantics from localized card text.

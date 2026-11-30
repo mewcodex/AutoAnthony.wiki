@@ -2,8 +2,7 @@
 
 [English](API-Changelog) | [简体中文](API-更新记录)
 
-本页只记录面向模组作者的公开接口变化，不代替玩家可见的模组更新日志。以下文档和版本表已按东尼算法
-`0.3.170`、游戏 `0.114.x` 核对。
+本页记录面向模组作者的公开接口变化。以下文档和版本表适用于东尼算法 `0.3.174` 和游戏 `0.114.x`。
 
 ## 当前版本矩阵
 
@@ -20,7 +19,7 @@
 | `ChaosCardGenerator` | `NativeCardDecompositionApi` | 1 | 只读的人工审核原版卡组件目录 |
 | `AutoAnthony` | `ExternalComponentCharacterApi` | 4 | 外部 Profile 身份、定义、运行期宿主和先古遗物桥接 |
 | `AutoAnthony` | `ComponentPresentationApi` | 2 | 原子注册 HoverTip 路由 |
-| `AutoAnthony` | `ComponentRuntimeApi` | 1 | 结构化 opcode 执行路由 |
+| `AutoAnthony` | `ComponentRuntimeApi` | 2 | 结构化 opcode 执行路由及数值槽读取 |
 | `AutoAnthony` | `ComponentKeywordRuntimeApi` | 1 | 将自定义关键词投影到卡牌和提示 |
 | `AutoAnthony` | `ComponentRunSettingsApi` | 2 | 本地及房主权威的生成设置 |
 | `AutoAnthony` | `ComponentGenerationProgressApi` | 1 | 共用卡池生成进度界面 |
@@ -34,6 +33,13 @@
 
 `0.3.32` 还公开了 `CardNameGenerator.RegisterExternalParts`，用于原子注册经人工拆分的中英文卡名构词数据；
 该入口没有单独的版本常量。
+
+## 东尼算法 0.3.174
+
+- 运行时 API v2 新增 `ComponentRuntimeContext.TryGetValue` 和 `ComponentRuntimeApi.RegisteredPackages`。
+  现有处理器的注册和执行签名保持兼容。
+- 运行时和悬浮提示共用整包冲突检查与精确路由优先规则。模组仍应在启动时注册，各注册表在首次分派时锁定。
+- 内置抽牌条件改为本次抽到至少一张技能牌即成立。组件 ID 与存档 schema 10 保持兼容。
 
 ## 东尼算法 0.3.166–0.3.170——114版适配
 

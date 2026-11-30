@@ -29,8 +29,8 @@ require BaseLib or RitsuLib.
 Companion card editors should use the structured [Card Tinkering and Settings API](Card-Tinkering-and-Settings-API)
 instead of parsing localized descriptions or reflecting private generator methods.
 
-See [API Changelog](API-Changelog) before updating an adapter. Current package API version: `3`. This Wiki is
-verified against AutoAnthony `0.3.170`, targeting STS2 `0.114.x`.
+See [API Changelog](API-Changelog) before updating an adapter. The current package API version is `3`.
+This wiki documents AutoAnthony `0.3.174` for STS2 `0.114.x`.
 
 Upgrading from the pre-Fool game version? Read [v113 and Fool integration](v113-and-Fool) for rebuild requirements,
 typed name/tag metadata, current native catalog coverage, and save compatibility.

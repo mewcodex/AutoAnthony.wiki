@@ -2,8 +2,7 @@
 
 [English](API-Changelog) | [简体中文](API-更新记录)
 
-This page records public integration changes. It is not the player-facing mod changelog. The documentation and
-version table below were verified against AutoAnthony `0.3.170` for Slay the Spire 2 `0.114.x`.
+This page records public integration changes through AutoAnthony `0.3.174` for Slay the Spire 2 `0.114.x`.
 
 ## Current version matrix
 
@@ -21,7 +20,7 @@ numbers.
 | `ChaosCardGenerator` | `NativeCardDecompositionApi` | 1 | Read-only reviewed native-card component catalog |
 | `AutoAnthony` | `ExternalComponentCharacterApi` | 4 | External profile identity, definitions, runtime host, and Ancient relic bridge |
 | `AutoAnthony` | `ComponentPresentationApi` | 2 | Atomic hover-tip route registration |
-| `AutoAnthony` | `ComponentRuntimeApi` | 1 | Structured opcode execution routes |
+| `AutoAnthony` | `ComponentRuntimeApi` | 2 | Structured opcode execution routes and resolved numeric slots |
 | `AutoAnthony` | `ComponentKeywordRuntimeApi` | 1 | Custom keyword projection into cards and tips |
 | `AutoAnthony` | `ComponentRunSettingsApi` | 2 | Local and host-authoritative generation settings |
 | `AutoAnthony` | `ComponentGenerationProgressApi` | 1 | Shared card-pool generation overlay |
@@ -35,6 +34,15 @@ numbers.
 
 `CardNameGenerator.RegisterExternalParts` is also public in `0.3.32`. It atomically registers reviewed Chinese and
 English name morphology for an external source catalog, but does not have a separate version constant.
+
+## AutoAnthony 0.3.174
+
+- Runtime API v2 adds `ComponentRuntimeContext.TryGetValue` and `ComponentRuntimeApi.RegisteredPackages`.
+  Existing handlers continue to use the same registration and execution signatures.
+- Runtime and presentation share package conflict and exact-route precedence rules. Registration still occurs
+  during startup, with the first dispatch closing its own registry.
+- The built-in Skill draw condition now accepts at least one Skill from the recorded draw. Stable operation IDs
+  and save schema 10 are unchanged.
 
 ## AutoAnthony 0.3.166–0.3.170 — v114 migration
 

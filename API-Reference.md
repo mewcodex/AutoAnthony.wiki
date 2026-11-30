@@ -118,12 +118,13 @@ Register with `ComponentMultiplicityRegistration`. Pool uniqueness is consumed o
 
 ## Runtime namespace: `AutoAnthony`
 
-### `ComponentRuntimeApi`
+### `ComponentRuntimeApi` v2
 
 - `Register(opcode, variant, handler)` registers one route.
 - `RegisterPackage(packageId, routes)` validates and commits a route set.
-- `HasRoute` and `RegisteredRoutes` support startup audits.
-- Registration freezes when the first generated operation executes.
+- `HasRoute`, `RegisteredRoutes`, and `RegisteredPackages` support startup inspection without sealing registration.
+- Registration freezes when the first operation reaches the extension dispatcher.
+- `ComponentRuntimeContext.TryGetValue(slotId, out value)` reads a resolved named value separately from `Amount`.
 
 ### `ComponentPresentationApi`
 
