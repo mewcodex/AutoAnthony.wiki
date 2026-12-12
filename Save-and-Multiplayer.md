@@ -35,6 +35,24 @@ This built-in transport does not register or invent a third-party character's ca
 still install compatible packages on every peer and synchronize their own complete definitions through their
 integration. See [External Character Integration](External-Character-Integration).
 
+## Multiplayer-only slots and QuickSL
+
+The built-in pools now register 43 extra [multiplayer-only slots](v115-Migration) after the original 606.
+Their generation uses a separate random stream and a separate per-pool uniqueness set. Ancient slots keep
+their existing indices. A solo run can store a multiplayer definition without making the card eligible for rewards.
+The native reference catalog still covers non-multiplayer cards only.
+
+The optional QuickSL 1.9 integration stages a shared checkpoint while the previous run still exists. It can
+compress the payload and sends reliable chunks. The receiving side verifies the hash and reconstructs the
+checkpoint before the handover. QuickSL remains responsible for its own cleanup and load sequence.
+This path is independent of a new lobby's pool transfer and a normal Continue. It provides no public transport
+for another mod's data. Keep external definitions in the owning mod's synchronized run state.
+
+When loading older snapshots, do not infer an operation from the current position in a source recipe. In
+0.3.190 the built-in loader handles moved Fear and Steady Cadence operations and restores the saved melody
+subset, orb type and return threshold. A v0.3.179 test save retained all 606 original definitions and gained
+only the missing 43 multiplayer entries. This is a migration example, not a fixed size for custom pools.
+
 ## Version migration
 
 Schema 10 is the current structured snapshot format. Live runs from schema 5-9 migrate card-by-card. Schema 1-4

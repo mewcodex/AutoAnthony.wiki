@@ -4,7 +4,7 @@
 
 ## Requirements
 
-- Slay the Spire 2 `0.114.x`
+- Slay the Spire 2 `0.115.0`
 - .NET 10 SDK
 - Python 3
 - PowerShell
@@ -56,22 +56,34 @@ Runtime regressions reference the freshly built mod and game assemblies. They co
 starting a real multiplayer session; passing them is not a substitute for a host/client playtest. Generator audits
 and occurrence probes are authoring tools, not additional normal-play polling.
 
-For v113 and Fool, `dotnet run --project tests/FoolComponentRegression -c Release` checks the reviewed native
+For Fool and v115, `dotnet run --project tests/FoolComponentRegression -c Release` checks the reviewed native
 recipes, arrow/name/slot constraints, self-discount budgets and cold producer-localization recovery. Compile the
 external consumer with `dotnet build ApiContractSmoke -c Release -p:Sts2GameDir="C:/path/to/Slay the Spire 2"`.
-It includes the public v113 helpers and the four-member `GeneratedCardName` record used by the examples.
+It compiles the [public examples](https://github.com/mewcodex/AutoAnthony/blob/main/ApiContractSmoke/IntegrationExamples.cs)
+against the mod as a separate consumer. To focus on registration, passive budgets or all 85 native Fool upgrades,
+run the following after the first build.
+
+```powershell
+dotnet run --project tests/FoolComponentRegression -c Release -- --external-registration
+dotnet run --project tests/FoolComponentRegression -c Release -- --passive-budget
+dotnet run --project tests/FoolComponentRegression -c Release -- --native-upgrades
+```
 
 `tests/NativeCardVersionRegression`, `tests/FoolCombatRegression` and `tests/RunLoadRegression` are optional
 in-engine test plugins. Use only a disposable game copy and the custom isolated profile described in their READMEs;
 never install them into a player's normal game. Run/load testing also verifies that a cold Continue does not
 regenerate a complete same-version snapshot. Do not include test DLLs/manifests in a release package.
 
-## Opt-in runtime diagnostics (0.3.101+)
+## Development diagnostics
 
-Before launching the game, set `AUTOANTHONY_VERBOSE_RUNTIME=1` for per-effect traces and nested-command observation,
-or `AUTOANTHONY_PERF_TRACE=1` for combat-end timing patches. Restart the game after changing either environment
-variable; they are read once. Leave both unset for normal play. Ordinary errors and warnings remain enabled, as do
-gameplay safety guards. Diagnostic observation does not cancel a slow game command or impose a gameplay timeout.
+The standard Release package omits verbose tracing, startup self-audits and timing patches. Setting environment
+variables alone cannot enable them in the Workshop DLL. For an isolated development copy, run
+`.\build.ps1 -Configuration Debug` or pass `-p:AutoAnthonyDevelopmentDiagnostics=true` when building
+`ChaosMode/ChaosMode.csproj`. Install the diagnostic build in the test copy only.
+
+Before starting that copy, set `AUTOANTHONY_VERBOSE_RUNTIME=1` for effect traces or `AUTOANTHONY_PERF_TRACE=1`
+for combat-end timing. Restart after changes. Remove the diagnostic build when testing normal performance.
+Operational warnings and gameplay safety guards remain in Release.
 
 The bounded lobby preparation/retry timeout documented in [Save and Multiplayer](Save-and-Multiplayer) is a separate
 startup protocol safeguard; it is not a timeout for card execution.

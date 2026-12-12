@@ -62,6 +62,27 @@ The built-in Skill condition succeeds when that result contains at least one Ski
 Handlers must await all game actions they create. Do not open an interactive choice from an enemy-only timing unless
 the owning mechanic has a safe noninteractive path. Do not resolve semantics from localized card text.
 
+## Eligibility and return events in v115
+
+A card with an operation marked `ComponentSemanticFlags.Restricted` fails the built-in random combat-generation
+check. Examples include healing the player, raising maximum HP, permanent run growth and post-combat rewards.
+Healing Osty alone remains eligible. Use `CanBeGeneratedInCombat` instead of matching individual templates.
+Continue to apply the native multiplayer, pool and rarity rules separately.
+
+Two return operations have different lifecycles.
+
+| Operation | Count and timing | Eligible source |
+| --- | --- | --- |
+| `R:ReturnAfterSkillsPlayed` (Make It So) | Each exact multiple of the threshold, at least 2, among the owner's Skills finished this turn | Draw, Discard or Exhaust |
+| `NCR:ReturnFromDiscardOnHighCostPlay` (Right Hand Hand) | The owner's play reaches the Energy threshold in the linked `NCR:WheneverHighCostCardPlayed` operation | Discard only |
+
+Make It So counts completed Skills throughout the turn. Moving the host does not reset this count. A missed
+threshold does not trigger a late return. The model checks its live pile, so it cannot pull itself out of Play
+during its own resolution. A full hand follows the normal game overflow rule. For Right Hand Hand, follow
+the trigger's `ThresholdSlot` with its upgrade applied. Never assume the threshold is always 2.
+
+See [v115 migration](v115-Migration) for cases where a single turn contains multiple melody completions.
+
 ## Counts, X expressions, and card caches
 
 `Amount` is already resolved for the active X/dependency context. Do not multiply it by the same count again in a

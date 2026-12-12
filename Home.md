@@ -7,7 +7,7 @@ player-facing setup and Component API v3 for custom-character authors.
 
 ## Players
 
-- [v114 migration](v114-Migration)
+- [v115 migration and multiplayer slots](v115-Migration)
 - [Installation and build](Build-and-Diagnostics)
 - [Save and multiplayer behavior](Save-and-Multiplayer)
 - [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3786611028)
@@ -30,7 +30,10 @@ Companion card editors should use the structured [Card Tinkering and Settings AP
 instead of parsing localized descriptions or reflecting private generator methods.
 
 See [API Changelog](API-Changelog) before updating an adapter. The current package API version is `3`.
-This wiki documents AutoAnthony `0.3.174` for STS2 `0.114.x`.
+This wiki documents AutoAnthony `0.3.190` for STS2 `0.115.0`.
 
-Upgrading from the pre-Fool game version? Read [v113 and Fool integration](v113-and-Fool) for rebuild requirements,
-typed name/tag metadata, current native catalog coverage, and save compatibility.
+See [v115 migration](v115-Migration) for the registry change, native upgrade bindings, ModStorage and
+melody events. The [compiled C# examples](https://github.com/mewcodex/AutoAnthony/blob/main/ApiContractSmoke/IntegrationExamples.cs)
+use public members only.
+
+Earlier migration notes cover [v114](v114-Migration) and [v113 and Fool](v113-and-Fool).

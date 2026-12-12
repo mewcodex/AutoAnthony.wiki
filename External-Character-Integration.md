@@ -63,7 +63,9 @@ ExternalComponentCharacterApi.RegisterRuntime(
 ```
 
 This removes the need to intercept AutoAnthony's triggered-operation executor or its private Colorful Philosophers
-pool list. API-v2 adapters remain binary compatible and can migrate independently.
+pool list. The example's 82 slots belong to the example profile. The 43 additional multiplayer slots in
+0.3.190 apply only to built-in pools. Keep the external slot order stable across versions. If your adapter
+used an earlier game build, [recompile for v115](v115-Migration) and test a saved run before distributing it.
 
 ## Install run definitions
 

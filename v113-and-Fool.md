@@ -2,6 +2,8 @@
 
 [English](v113-and-Fool) | [简体中文](113版与愚者)
 
+> These notes describe an earlier release. For AutoAnthony 0.3.190, see [v115 migration](v115-Migration).
+
 Verified against AutoAnthony **0.3.165** and STS2 **0.113.x**. A third-party character can support AutoAnthony
 without supporting Card Tinkering; every editor capability remains a separate opt-in.
 

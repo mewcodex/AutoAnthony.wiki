@@ -150,6 +150,9 @@ Values are hundredths of one point of ordinary single-target damage: `500` means
 
 ## 5. Generate cards
 
+The single recipe above demonstrates registration. Provide a full set of shells, operations and name sources
+before generating a pool. Finish registration first and supply `stableIntegerSeed` from the owning mod.
+
 ```csharp
 var generator = new RandomCardGenerator(request, stableIntegerSeed, balancedValues: true);
 GeneratedCard card = generator.Generate(GeneratedRarity.Common);

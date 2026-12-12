@@ -2,13 +2,13 @@
 
 [English](API-Changelog) | [简体中文](API-更新记录)
 
-本页记录面向模组作者的公开接口变化。以下文档和版本表适用于东尼算法 `0.3.174` 和游戏 `0.114.x`。
+本页记录面向模组作者的公开接口变化。以下文档和版本表适用于东尼算法 `0.3.190` 和游戏 `0.115.0`。
 
 ## 当前版本矩阵
 
 每组公开接口独立维护版本。模组版本、API 版本和存档 schema 是三套不同的兼容编号。
 
-| 程序集 | API | 版本 | 职责 |
+| 命名空间 | API | 版本 | 职责 |
 | --- | --- | ---: | --- |
 | `ChaosCardGenerator` | `ComponentApi` | 3 | Profile、目录合并、出率和数值策略 |
 | `ChaosCardGenerator` | `ComponentPackageApi` | 3 | 原子注册完整组件包 |
@@ -33,6 +33,27 @@
 
 `0.3.32` 还公开了 `CardNameGenerator.RegisterExternalParts`，用于原子注册经人工拆分的中英文卡名构词数据；
 该入口没有单独的版本常量。
+
+## 东尼算法 0.3.175–0.3.190
+
+[迁移步骤与实测示例](115版适配) · [自 0.3.174 以来的源码变更](https://github.com/mewcodex/AutoAnthony/compare/6518a31...main)
+
+20 个 API 版本常量和内置卡池快照 schema 10 均未改变。表中的两个命名空间都由 `AutoAnthony.dll` 提供。
+请针对游戏 v0.115.0 重新编译，并检查以下变化。
+
+- **0.3.190** 恢复恐惧、平稳韵律重做前的组件和触发关系。旧卡描述使用存档中的旋律子集、充能球种类和回手门槛。
+  无界面运行时跳过进度遮罩。
+- **0.3.188–0.3.189** 区分得力助手的耗能门槛和弃牌堆检查，以及如此甚好的累计技能牌次数。
+  结算中的牌先完成打出去向，后续再按条件回手。参阅[运行时规则](运行时与提示)。
+- **0.3.186–0.3.187** 设置迁移到 ModStorage，按游戏 v115 更新 30 套原卡配方。现有 514 个组件契约、
+  660 条记录和 567 套可执行升级。保存时要保留末尾附加的选牌操作。能力按集齐旋律的事件编号计数，
+  移除旧的 `ChaosCompositePower.FoolAllMelodiesTriggered`。
+- **本阶段更早的更新** 增加 43 个多人专用模型，`ChaosCardRegistry.Count` 改为属性。
+  `MultiplayerConstraint` 和 `CanBeGeneratedInCombat` 分别判断联机限制和战斗内生成资格。
+  QuickSL 的读档传输独立于开局同步。常规随机牌中无需打出就能生效的部分单独计价。
+
+[外部调用示例项目](https://github.com/mewcodex/AutoAnthony/tree/main/ApiContractSmoke)仅使用公开接口，
+无需安装编辑器或角色框架。
 
 ## 东尼算法 0.3.174
 

@@ -5,12 +5,13 @@
 This page is for companion mods that inspect or rearrange AutoAnthony cards. It documents the public bridge only;
 an editor remains responsible for its own UI, persistence, undo behavior, and multiplayer transport.
 
-The current source API is intentionally breaking; it replaces the temporary v3/v1 editor contracts:
+For AutoAnthony 0.3.190 target `CardTinkeringApi` v6, `AutoAnthonySettingsApi` v5 and `AutoAnthonyEditorApi` v2.
+The version fields are compile-time constants. For a registered profile, use the actual feature query before
+enabling an editor action.
 
 ```csharp
-if (CardTinkeringApi.ApiVersion != 6 || AutoAnthonySettingsApi.ApiVersion != 5
-    || AutoAnthonyEditorApi.ApiVersion != 2)
-    throw new NotSupportedException("Unsupported AutoAnthony card-editing API.");
+if (!AutoAnthonyEditorApi.Supports(profileId, ExternalEditorCapabilities.GeneratedCardEditing))
+    return;
 ```
 
 ## Rules
@@ -42,8 +43,17 @@ the master switch, both numeric modes, biweekly balance adjustments, Ultimate Ch
 original-pool preservation, generated-pool inclusion (`AddGeneratedCards`), native-description decomposition (`DecomposeOriginalCards`), random art, anytime editing, generation-mode tips, internal IDs, and the three Surprise modes. Derived
 `AnySurpriseMode` and `ActiveSurpriseMode` properties make the mutually exclusive display mode easy to consume.
 
-These are the user's persisted selections. For effective generation settings (including temporary migration
-overrides and the multiplayer host carrier), use `ComponentRunSettingsApi` instead.
+### Settings on v115
+
+Preferences are stored per account through `ModStorage.For("AutoAnthony")`. On first load with no stored
+settings, the mod imports `user://AutoAnthony/settings.json` if it exists. The old file is kept. A stored
+ModStorage value takes precedence. Read `AutoAnthonySettingsApi.Current` instead of opening either file.
+
+For run generation, use `ComponentRunSettingsApi.TryResolveMultiplayer(modifiers, out var settings)`.
+With the host carrier the result is `true` and the gameplay settings come from the host. Surprise display stays
+local. With no carrier it returns `false` and supplies `ComponentRunSettingsApi.Local`. During multiplayer
+synchronization, wait for the host's state before generating or installing definitions.
+See [Save and Multiplayer](Save-and-Multiplayer).
 
 If a companion caches per-card metadata derived from operation indexes, register one
 `AutoAnthonyBalanceAdjustmentApi.RegisterDefinitionChangedListener` callback and rebuild that metadata for the
@@ -55,8 +65,7 @@ reported card. AutoAnthony excludes independently edited definitions from pool-w
 CardTinkeringCardAnalysis analysis = CardTinkeringApi.Analyze(card);
 CardTinkeringBudgetBreakdown budget = analysis.Budget;
 
-// This is the same production comparison used by balanced generation.
-bool aboveEnvelope = budget.NetValue > budget.OrdinaryUpperBound;
+bool aboveEnvelope = analysis.ExceedsOrdinaryUpperBound;
 ```
 
 The native value currency is one hundredth of one point of ordinary single-target damage. The exact terms are:
@@ -73,6 +82,10 @@ The native value currency is one hundredth of one point of ordinary single-targe
 terms, and expected resource refund. `AnalyzeStandaloneComponent` is available for a component outside a card.
 Use `AnalyzeAtX(card, x)` for a concrete Energy-X/Star-X payment; `GetEffectiveCost` and `GetKeywordValue` expose the
 corresponding focused queries. No public valuation method uses reflection or a copied special-component list.
+
+`ExceedsOrdinaryUpperBound` includes the API's rounding tolerance. Passing this check alone does not establish
+generation eligibility. The generator also checks the active share of a card with passive effects and other
+composition rules. See the [balance model](https://github.com/mewcodex/AutoAnthony/blob/main/BALANCE_MODEL.md).
 
 ## Validate and rebuild
 
@@ -125,9 +138,9 @@ Ordinary component editing deliberately preserves a card's name and portrait. A 
 use `AutoAnthonyEditorApi` v2:
 
 ```csharp
-AutoAnthonyEditorIdentity identity =
-    AutoAnthonyEditorApi.RerollEditorIdentity(liveCard.Generated, seed);
 GeneratedCard rebuilt = CardTinkeringApi.Rebuild(liveCard.Generated, proposed);
+AutoAnthonyEditorIdentity identity =
+    AutoAnthonyEditorApi.RerollEditorIdentity(rebuilt, seed);
 AutoAnthonyEditorApi.ApplyEditorDefinition(liveCard, rebuilt, identity);
 ```
 

@@ -2,6 +2,8 @@
 
 [English](v114-Migration) | [简体中文](114版适配)
 
+> These notes describe an earlier release. For AutoAnthony 0.3.190, see [v115 migration](v115-Migration).
+
 AutoAnthony **0.3.170** targets STS2 **v0.114.x**. See the
 [release and installation package](https://github.com/mewcodex/AutoAnthony/releases/tag/v0.3.170).
 Public API versions and snapshot schema 10 are unchanged. Rebuild integrations against the v114 game assembly.

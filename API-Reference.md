@@ -4,6 +4,13 @@
 
 ## Generator namespace: `ChaosCardGenerator`
 
+### `NativeCardDecompositionApi` v1
+
+Use `Get(catalogId)` for an exact key or `Resolve(nativeId, templateBindings)` for a native class. Resolve
+returns null for an unknown ID or an ambiguous variant without bindings. Use `ExecutionSupport` to decide
+whether to enable editing. Preserve the full definition from `TryCreateDefinition`. See
+[Native Card Decomposition](Native-Card-Decomposition) for the two different index spaces and upgrade bindings.
+
 ### v113 data additions
 
 `GeneratedCharacter.Fool` is appended after Colorless. `GeneratedCardName` has an optional fourth positional
@@ -118,6 +125,20 @@ Register with `ComponentMultiplicityRegistration`. Pool uniqueness is consumed o
 
 ## Runtime namespace: `AutoAnthony`
 
+### Built-in cards in v115
+
+| Question | Public member |
+| --- | --- |
+| How many built-in slots are registered? | `ChaosCardRegistry.Count`, now a runtime property |
+| Which slots belong to this pool? | `ChaosCardRegistry.TypesFor(pool)`, including multiplayer-only models |
+| How large is the ordinary layout? | `ChaosRunDefinitions.CountFor(pool)` |
+| Which pool and slot own this model? | `ChaosCardRegistry.TryGetGeneratedCardSlot(card.Id, out var pool, out var slot)` |
+| Is a generated card multiplayer-only? | `card.MultiplayerConstraint == CardMultiplayerConstraint.MultiplayerOnly` |
+| Does the model allow random creation in combat? | `card.CanBeGeneratedInCombat` |
+
+Apply the usual native filters as well. For an external card use `ExternalComponentCharacterApi.TryGetProfileId`
+and the owning profile. See [v115 migration](v115-Migration) for the card counts and an example.
+
 ### `ComponentRuntimeApi` v2
 
 - `Register(opcode, variant, handler)` registers one route.
@@ -169,7 +190,7 @@ Character registration freezes when definitions are first installed or read.
 
 `Current` returns an immutable `AutoAnthonySettingsSnapshot` containing all sixteen user-facing preferences. It
 also derives `AnySurpriseMode` and `ActiveSurpriseMode`. The snapshot reports persisted local choices only; use
-`ComponentRunSettingsApi` for effective run generation and multiplayer host settings. The API cannot mutate them.
+`ComponentRunSettingsApi` for effective run generation and multiplayer host settings. The API cannot mutate them. [Storage and settings precedence](Card-Tinkering-and-Settings-API) cover the ModStorage migration.
 
 ### `AutoAnthonyBalanceAdjustmentApi` v1
 

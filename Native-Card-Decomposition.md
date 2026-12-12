@@ -2,7 +2,7 @@
 
 [English](Native-Card-Decomposition) | [简体中文](原版卡牌拆解)
 
-`NativeCardDecompositionApi` is an opt-in, read-only catalog for tools that want to inspect or edit original v114
+`NativeCardDecompositionApi` is an opt-in, read-only catalog for tools that want to inspect or edit original v115
 cards without replacing the native card pools. Reading the catalog never mutates a run.
 
 ## Coverage
@@ -11,7 +11,7 @@ cards without replacing the native card pools. Reading the catalog never mutates
 - All six character pools and both Colorless rarities.
 - Event, Status, Curse, Quest, Token/derivative, Fasten, and DeprecatedCard entries.
 - Mad Science is represented by nine explicit type/rider variants.
-- 515 component contracts and all seven native card keywords.
+- 514 component contracts and all seven native card keywords.
 
 Every record is permanently marked `ReferenceOnly=true` and `GenerationEligible=false`.
 
@@ -50,7 +50,19 @@ native card pool remain unchanged.
 Card Tinkering exposes this through the disabled-by-default **Edit native cards** option. It imports native cards as
 detached drafts and replaces only cards whose component payload actually changed when the edit is committed.
 
-## v113 bindings and reconstruction
+## Mapping source indices to executable operations
+
+In 0.3.190 eight recipes append a hand selector. Sculpting Strike, for example, has two entries in
+`recipe.Components` and three operations after materialization. Its `Cards` variable controls one selection
+of 1 or 2 cards. Iterate the **source** indices for `TriggerOwner` and `NativeBindings`. Retain every executable
+operation, including the selector and its `CardTargetSlot` links, for edits and saves. Never display the
+selector as an additional effect or open an extra picker for it.
+
+Harmonic Shield has two occurrences of one native variable. The `block` arguments at indices 0 and 2 both bind
+to `Block`, base 5 and upgrade delta 2. Index 2 has `TriggerOwner = 1`. Collapsing the two occurrences would lose
+the additional Block per melody. See [compiled C# examples](https://github.com/mewcodex/AutoAnthony/blob/main/ApiContractSmoke/IntegrationExamples.cs).
+
+## Native bindings and reconstruction
 
 Use `component.Arguments[slotId].NativeBindings` to find the original variable and `ValueTransform`; do not match
 numbers or assume that every damage-like field is named `Damage`. Speedster's component `damage` binds to
@@ -61,6 +73,6 @@ slot is not sufficient to infer the native upgrade amount. `HitCount` and calcul
 `Repeat`, which still serves non-attack repetition on some cards.
 
 Fool uses typed melody/Shoot tags and records Show Off's Aim growth when importing a live instance. Read the
-structured metadata described in [v113 and Fool](v113-and-Fool). Data and source reviews are versioned in the
+structured metadata in [v115 migration](v115-Migration) and [v113 and Fool](v113-and-Fool). Data and source reviews are versioned in the
 [migration audit](https://github.com/mewcodex/AutoAnthony/blob/main/docs/game-v0.113-card-audit.md) and
 [follow-up audit](https://github.com/mewcodex/AutoAnthony/blob/main/docs/game-v0.113-follow-up-audit.md).

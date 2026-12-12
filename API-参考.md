@@ -4,6 +4,12 @@
 
 ## `ChaosCardGenerator` 命名空间
 
+### `NativeCardDecompositionApi` v1
+
+`Get(catalogId)` 按唯一目录键读取。`Resolve(nativeId, templateBindings)` 按原生 ID 和变体绑定查找，
+原生 ID 不存在或缺少区分变体所需的绑定时返回空值。用 `ExecutionSupport` 判断能否编辑。保留
+`TryCreateDefinition` 返回的完整定义。组件索引与升级绑定见[原版卡牌拆解](原版卡牌拆解)。
+
 ### 113版数据补充
 
 `GeneratedCharacter.Fool` 追加在 Colorless 后。`GeneratedCardName` 增加第四个可选位置参数 `MelodyTags`，
@@ -58,6 +64,22 @@
 
 ## `AutoAnthony` 命名空间
 
+### v115 内置卡牌
+
+| 要查询的内容 | 公开成员 |
+| --- | --- |
+| 全部内置槽位数 | `ChaosCardRegistry.Count`，现为运行时属性 |
+| 单个池的全部槽位，含多人 | `ChaosCardRegistry.TypesFor(pool)` |
+| 单个池的常规布局大小 | `ChaosRunDefinitions.CountFor(pool)` |
+| 模型所属卡池和槽位 | `ChaosCardRegistry.TryGetGeneratedCardSlot(card.Id, out var pool, out var slot)` |
+| 是否仅限多人 | `card.MultiplayerConstraint == CardMultiplayerConstraint.MultiplayerOnly` |
+| 模型是否允许战斗内随机生成 | `card.CanBeGeneratedInCombat` |
+
+仍应保留游戏原生筛选。外部卡使用 `ExternalComponentCharacterApi.TryGetProfileId` 查询所属角色配置。
+槽位表和示例见 [115版适配](115版适配)。
+
+### 角色与运行时服务
+
 - `ComponentRuntimeApi` v2 注册单个运行时路由或整包路由。`HasRoute`、`RegisteredRoutes` 和
   `RegisteredPackages` 可在注册锁定前查询。`ComponentRuntimeContext.TryGetValue` 按槽位 ID 读取结算数值。
 - `ComponentPresentationApi.RegisterPackage`：原子注册自定义 opcode/variant 的额外 HoverTip。
@@ -78,7 +100,7 @@
 
 `Current` 返回不可变的 `AutoAnthonySettingsSnapshot`，覆盖全部 16 个用户可见设置，并派生
 `AnySurpriseMode` 和 `ActiveSurpriseMode`。这里读取的是本机持久化选择；本局实际生成设置和联机房主设置
-应使用 `ComponentRunSettingsApi`。该接口不能修改设置。
+应使用 `ComponentRunSettingsApi`。该接口不能修改设置。ModStorage 的读取顺序见[卡牌编辑与设置 API](卡牌编辑与设置-API)。
 
 ### `AutoAnthonyBalanceAdjustmentApi` v1
 

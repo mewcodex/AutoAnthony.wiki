@@ -34,21 +34,13 @@ Reference `AutoAnthony.dll` plus the normal STS2/Godot assemblies.
 - Generator contracts live in `ChaosCardGenerator`.
 - Runtime, presentation, and external-card contracts live in `AutoAnthony`.
 
-Check the versions before registering:
+Target `ComponentApi` v3, `ComponentPackageApi` v3, `ComponentRuntimeApi` v2 and `ExternalComponentCharacterApi` v4.
+For 0.3.190, compile against the v115 assemblies. Check the [version matrix](API-Changelog) for any additional
+services you call. C# can inline the `ApiVersion` constants. Use them to check your build references and keep the
+installed mod versions compatible separately. A constant comparison in a compiled adapter cannot test which
+DLL a player loaded.
 
-```csharp
-if (ComponentApi.ApiVersion != 3 || ComponentPackageApi.ApiVersion != 3
-    || ComponentRuntimeApi.ApiVersion != 1 || ExternalComponentCharacterApi.ApiVersion != 4)
-    throw new NotSupportedException("Unsupported AutoAnthony Component API version.");
-```
-
-This is the minimum guard for the core integration path. Check every additional surface your adapter calls and see
-the complete [API Changelog](API-Changelog) version matrix. The services introduced in `0.3.32` also require that
-mod version even though the top-level `ComponentApi` was already v3.
-
-Card editors should additionally require `CardTinkeringApi.ApiVersion == 6`; integrations reading the immutable
-settings snapshot should require `AutoAnthonySettingsApi.ApiVersion == 5`. Identity-changing editors must also
-require `AutoAnthonyEditorApi.ApiVersion == 2`.
+See [v115 migration](v115-Migration) for the runtime slot count, multiplayer eligibility and native selector metadata.
 
 External character registration is sufficient for AutoAnthony generation and runtime support. Editor integration is
 separate and opt-in: do not register `ExternalEditorCapabilities` unless the character explicitly supports the

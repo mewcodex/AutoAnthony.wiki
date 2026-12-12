@@ -2,14 +2,14 @@
 
 [English](API-Changelog) | [简体中文](API-更新记录)
 
-This page records public integration changes through AutoAnthony `0.3.174` for Slay the Spire 2 `0.114.x`.
+This page records public integration changes through AutoAnthony `0.3.190` for Slay the Spire 2 `0.115.0`.
 
 ## Current version matrix
 
 Each public surface has its own version. The mod version, API versions, and save schema are separate compatibility
 numbers.
 
-| Assembly | API | Version | Responsibility |
+| Namespace | API | Version | Responsibility |
 | --- | --- | ---: | --- |
 | `ChaosCardGenerator` | `ComponentApi` | 3 | Profiles, catalogs, composition, occurrence and value policies |
 | `ChaosCardGenerator` | `ComponentPackageApi` | 3 | Atomic component-package registration |
@@ -34,6 +34,27 @@ numbers.
 
 `CardNameGenerator.RegisterExternalParts` is also public in `0.3.32`. It atomically registers reviewed Chinese and
 English name morphology for an external source catalog, but does not have a separate version constant.
+
+## AutoAnthony 0.3.175–0.3.190
+
+[Migration steps and tested examples](v115-Migration) · [Source changes since 0.3.174](https://github.com/mewcodex/AutoAnthony/compare/6518a31...main)
+
+All 20 API version constants and built-in snapshot schema 10 are unchanged. Both namespaces in the table ship
+in `AutoAnthony.dll`. Rebuild against STS2 v0.115.0 to pick up game types and the following changes.
+
+- **0.3.190** restores moved Fear and Steady Cadence operations and their original trigger relationships.
+  Rebuilt text uses saved melody masks, orb choices and return thresholds. Headless runs skip the progress overlay.
+- **0.3.188–0.3.189** separate Right Hand Hand's Energy threshold and Discard check from Make It So's cumulative
+  Skill count. A play can finish moving to its result pile before a later return. See [runtime rules](Runtime-and-Presentation).
+- **0.3.186–0.3.187** move preferences into ModStorage and refresh 30 v115 recipes. The native catalog now
+  exposes 514 contracts, 660 entries and 567 executable upgrades. Preserve trailing selectors. The old
+  `ChaosCompositePower.FoolAllMelodiesTriggered` boolean is replaced by per-completion tracking.
+- **Earlier in this interval** the registry gained 43 multiplayer-only models. `ChaosCardRegistry.Count` became
+  a property. Honor `MultiplayerConstraint` and `CanBeGeneratedInCombat` independently. QuickSL checkpoint transfer
+  is separate from the lobby handshake. Passive payoffs use a separate budget in ordinary card generation.
+
+The [API consumer project](https://github.com/mewcodex/AutoAnthony/tree/main/ApiContractSmoke) exercises the
+public contracts without a dependency on an editor or a character framework.
 
 ## AutoAnthony 0.3.174
 

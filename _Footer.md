@@ -1,1 +1,1 @@
-[Source](https://github.com/mewcodex/AutoAnthony) · [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3786611028) · AutoAnthony 0.3.165 · API v3
+[Source](https://github.com/mewcodex/AutoAnthony) · [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3786611028) · [AutoAnthony 0.3.190](API-Changelog) · STS2 v0.115.0 · Component API v3

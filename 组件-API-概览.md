@@ -32,20 +32,11 @@
 - 生成器接口位于 `ChaosCardGenerator`。
 - 游戏运行时、提示和外部卡牌接口位于 `AutoAnthony`。
 
-初始化时可检查版本：
+当前核心接口为 `ComponentApi` v3、`ComponentPackageApi` v3、`ComponentRuntimeApi` v2、
+`ExternalComponentCharacterApi` v4。适配 0.3.190 时用 v115 程序集重新编译。其余服务请逐项核对[版本表](API-更新记录)。
+C# 会内联 `ApiVersion` 常量。它们只能说明编译时引用的版本，无法通过比较常量判断玩家实际加载了哪个 DLL。
 
-```csharp
-if (ComponentApi.ApiVersion != 3 || ComponentPackageApi.ApiVersion != 3
-    || ComponentRuntimeApi.ApiVersion != 1 || ExternalComponentCharacterApi.ApiVersion != 4)
-    throw new NotSupportedException("Unsupported AutoAnthony Component API version.");
-```
-
-以上只是核心接入路径的最低检查；适配器还应逐一检查自己实际调用的接口。完整矩阵见 [API 更新记录](API-更新记录)。
-`0.3.32` 新增的服务也要求依赖该模组版本，不能只凭早已是 v3 的 `ComponentApi` 判断。
-
-卡牌编辑器还应检查 `CardTinkeringApi.ApiVersion == 6`；读取完整只读设置快照时应检查
-`AutoAnthonySettingsApi.ApiVersion == 5`。需要更换卡牌身份的编辑器还必须检查
-`AutoAnthonyEditorApi.ApiVersion == 2`。
+关于槽位数、多人限制与原生选牌信息，参阅[115版适配](115版适配)。
 
 第三方角色只完成外部角色注册即可支持东尼算法的生成和运行时；Card Tinkering 等编辑功能是相互独立的显式
 选择加入项。角色模组只有在确实支持对应能力时才应注册 `ExternalEditorCapabilities`。
